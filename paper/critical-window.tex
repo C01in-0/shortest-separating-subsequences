@@ -1,0 +1,96 @@
+\subsection{A finite-size tail in the critical window}\label{sec:tight-excess}
+Write $\mu=\E W=6\rho$. A budget of $q$ additional letters allows
+one local replacement in each of $q$ disjoint groups. We first show
+that a group has a fixed chance of a substantial saving. We then keep
+enough room at both ends of the finite target to combine the groups.
+
+\begin{proposition}[Uniform budget tail]\label{prop:window}
+There are absolute $A,C,c,\delta>0$ such that for every $N\ge1$,
+every real $x$ with $m=\lfloor\rho N+x\sqrt N\rfloor\ge0$, and
+every integer $A(1+x^2)\le q\le\delta N$,
+\[
+                 \Pr\{d(X_m,Y_N)>h(Y_N)+q\}\le C e^{-cq}.
+\]
+The event includes containment, for which $d=\infty$.
+\end{proposition}
+\begin{proof}
+\emph{Saving in one group.}
+Use the stopping time $T$ of Lemma~\ref{lem:saving} for each group
+of $B$ complete bridges. With $G=T_0-T\ge0$, its two moment estimates
+and Paley--Zygmund give, for either incoming bit and $B\ge B_0$,
+\[
+   \Pr(G\ge b\sqrt B/2)\ge\frac{(\E G)^2}{4\E G^2}
+                         \ge\frac{b^2}{4C}.
+\]
+Write $g=b/2$ and $p=b^2/(4C)$.
+
+\emph{Combining groups without reading ahead.}
+The canonical cost $T_0$ has the law of a sum of $B$ independent
+copies of $W$. Its exponential moment near zero gives
+$\log\E\exp\{t(W-\mu)\}\le C t^2$ for sufficiently small $|t|$.
+Cauchy--Schwarz on the single-group coupling therefore gives, for
+small $\lambda>0$,
+\[
+ \E e^{\lambda(T-\mu B)/\sqrt B}
+ \le \bigl(\E e^{2\lambda(T_0-\mu B)/\sqrt B}\bigr)^{1/2}
+      \bigl(\E e^{-2\lambda G/\sqrt B}\bigr)^{1/2}
+ \le e^{C\lambda^2}\bigl[1-p(1-e^{-2\lambda g})\bigr]^{1/2}.
+\]
+The logarithm is at most $-a\lambda+C\lambda^2$ for an absolute
+$a>0$. This estimate only uses $T_0$ to bound the law of $T$ within
+one group. In the actual scan each next group starts at $T$ in fresh
+source bits. Fresh target arches and bit-complement symmetry make the
+cost law the same for both inherited labels, so that successive group
+costs, followed by ordinary bridge costs, are independent.
+
+Set $B=\lfloor N/(12q)\rfloor$, $u=q\sqrt B$, and
+$j=\lceil N/6+\eta u\rceil$, where $0<\mu\eta<a/8$.
+Choose $\delta$ small enough that $B\ge B_0$ and $B\ge N/(24q)$.
+Then $qB\le N/12\le j$, $j=O(N)$, $j/B=O(q)$, and
+$\sqrt{qN/24}\le u\le\sqrt{qN/12}$.
+Expose target arches through the first reset and match the short-arch
+outputs to its right, using its label as boundary data. The first
+complete reversed bridge emits that reset bit. From the fresh unread
+source suffix run $q$
+modified groups on the infinite streams, then scan canonically up to
+bridge $j$. Write $S_j$ for their combined source cost, excluding the
+initial piece. Multiplying the moment bounds for the $q$ groups and
+$j-qB$ single bridges yields
+\[
+ \log\E e^{\lambda(S_j-\mu j)/\sqrt B}
+           \le -a\lambda q+C\lambda^2 j/B .
+\]
+Fix a sufficiently small absolute $\lambda>0$. Markov's inequality
+gives $\Pr(S_j>\mu j-au/2)\le e^{-cq}$.
+Increasing $A$ ensures $|x|\sqrt N+1+\mu\le au/8$ throughout the
+stated range, so $\mu j-au/2\le m-au/4$.
+
+\emph{Returning to a target of length $N$.}
+Let $J_N$ count complete bridges after the initial piece, as in
+Section~\ref{sec:phase}. Except with probability $Ce^{-cN}$, that
+piece costs at most $N/4$ target bits and the first $qB$ bridge
+lengths sum to at most $3N/4$. They have mean $6qB\le N/2$
+and an exponential moment. Thus all modified groups fit.
+If $J_N>j$, the first $j$ lengths sum to at most $N$, below their
+mean by at least $6\eta u$. The exponential-moment bound for the
+centered lengths gives probability at most
+$C\exp[-c\min(u^2/j,u)]\le Ce^{-cq}$. Both comparisons use
+deterministic bridge indices and require no independence between
+the length and source cost of a bridge.
+
+On $qB\le J_N\le j$, write $S_{J_N}$ for the actual interior cost.
+Pathwise, $S_{J_N}\le S_j$ since the added bridge waits are nonnegative. Complete the left endpoint
+canonically. Conditional on the target, the unread source after the
+actual interior is fresh at its stopping time. The endpoint estimates
+of Section~\ref{sec:phase} bound the probability that either source
+endpoint costs more than $au/8$ by $C(N+1)e^{-cu}$, including the
+exponentially rare absence of a reset as an additional error.
+This bound is $Ce^{-c'q}$ uniformly since $u\ge\sqrt{qN/24}$ and
+$\log(N+1)\le\varepsilon\sqrt N+C_\varepsilon$ absorb the prefactor
+for small fixed $\varepsilon$, and $u\ge c q$. A union bound suffices even though $S_j$
+can extend beyond the last actual bridge. Outside these exceptional
+events the source pays at most $m$ in total. Every replacement
+preserves the exterior pending letters and adds at most one letter.
+The resulting witness is absent from $Y_N$ and has length at most
+$h(Y_N)+q$, proving the proposition.
+\end{proof}

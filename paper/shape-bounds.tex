@@ -1,0 +1,111 @@
+\section{Quantitative bounds at five source ratios}\label{sec:shape-point}
+The first two rows of bounds below enclose the limiting shape
+deterministically. The last row gives simultaneous 99.9\% upper
+confidence bounds under independent fair sampling. At $\alpha=.535$,
+for example, $1/3+62/10^6\le D(.535)\le2781/8000=.347625$.
+\[
+\begin{array}{l|rrrrr}
+\alpha & .510 & .520 & .535 & .540 & .560\\ \hline
+\text{lower bound on }10^6(D(\alpha)-1/3) & 215 & 141 & 62 & 44 & 3\\
+\text{upper bound on }D(\alpha) & .358250 & .354000 & .347625 & .345538 & .337520\\
+\text{confidence upper bound on }D(\alpha) & .341190 & .338000 & .335980 & .335880 & .334320
+\end{array}
+\]
+
+\paragraph{Lower bounds.}
+Take $n=\lfloor vN\rfloor$ bridges with $v=1/6-10^{-6}$.
+Generate them on the infinite stream. The probability that they do
+not fit in $N$ bits is exponentially small. Before any conditioning on
+fit, each fixed choice of covering edges for excess at most $\delta_*N$
+leaves at least $(v-2\delta_*)N-O(1)$ independent bridge waits in
+distribution. At most $\lfloor\delta_*N\rfloor$ edge starts suffice.
+For $0<z<1$ and $\E z^W\le G<1$, Chernoff's inequality and
+$\binom{n}{j}\le(3n/j)^j$ give an upper bound on the exponential rate
+for the retained waits to fit within $\lfloor\alpha N\rfloor$.
+\[
+ -\alpha\log z+(v-2\delta_*)\log G
+                +\delta_*\log(3v/\delta_*).
+\]
+The last term counts edge placements. Overlaps decrease the number
+of bridges removed. To compute $G$, use the two successor states of
+Appendix~\ref{cert:section}. The generating function is one at
+absorption. At a state with $r$ self-loops, multiply the sum of the
+other successors' values by $z/(2-rz)$. The compulsory bit adds a
+factor $z/(2-z)$. Average the 2047 label lists through $K=10$ with
+their bridge weights and bound the remaining part by
+$(z/2)^{12}/(1-z/2)$ using $W\ge K+1$. For the five columns take
+$z=.942,.954,.970,.974,.994$, respectively.
+The rational bounds in \texttt{code/defect\_certificate.py} verify a
+negative rate in each column. For $\alpha=.535$ they give
+$G=.90374658546291$ rounded upwards and a rate below $-1.68\times10^{-6}$.
+Since $H_N/N\to1/3$, the first row follows.
+
+\paragraph{Deterministic upper bounds.}
+We construct a witness in independent cycles. In each cycle accept
+selected source letters and match them greedily in an infinite target.
+An accepted bit $a$ consumes a row $(1-a)^J a$, with
+$\Pr(J=j)=2^{-j-1}$, $j\ge0$. A shorter witness can skip accepted rows
+if each retained letter still matches at the end of its own row.
+Let $t_i$ be the endpoint of row $i$, and let $w_i$ be the least
+length of such a witness finishing there, with $t_0=w_0=0$. For
+$c\in\{0,1\}$ let $p_c$ be the last occurrence of $c$ in the target
+read so far (zero if absent), and set
+$r_c=1+\min_{j:\,t_j\ge p_c}w_j$. Thus $r_0=r_1=1$ initially.
+On accepting $a$, write $u=r_a$. A predecessor at or after $p_a$
+is precisely what allows the new $a$ to match at the end of its row.
+The new row has cost $u$. Set $r_a=u+1$. If $J>0$, set
+$r_{1-a}=u+1$, since its latest occurrence lies beyond every earlier
+row endpoint. If $J=0$, set $r_{1-a}=\min(r_{1-a},u+1)$.
+
+Choose a spread cap \(k_{\max}\in\{2,3\}\). At spread
+\(k=|r_0-r_1|<k_{\max}\), accept the next source bit.
+At \(k=k_{\max}\), wait for the cheaper bit. End the cycle at the first
+return to a tie. Both candidates then equal the latest row cost plus
+one, and a shortest witness for that row attains the final target
+endpoint. The next cycle uses fresh tails since each acceptance decision
+precedes inspection of its target row, and each scan stops at the last
+observed symbol.
+
+At the initial tie, $J>0$ ends the cycle at cost one and $J=0$
+gives spread one, each with probability $1/2$. At $0<k<k_{\max}$,
+the cheaper bit closes the cycle at cost one. The more expensive bit
+closes it at cost $k+1$ if $J>0$ and increases the spread to $k+1$
+if $J=0$. The three probabilities are $1/2,1/4,1/4$, respectively.
+Before closure the smaller candidate is always one. At $k=k_{\max}$ the
+mean source wait is two and the final cost is one. Therefore the
+probability of reaching state $k$, for $1\le k\le k_{\max}$, is $2/4^k$. Each accepted
+row advances the target by two on average. Summing these contributions
+gives the following means for source length, target advance and witness length.
+\[
+ (s,t,w)=\begin{cases} (7/4,13/4,9/8)&k_{\max}=2,\\ (27/16,53/16,19/16)&k_{\max}=3. \end{cases}
+\]
+For a mean triple $(s,t,w)$, repeating
+$\lceil(1+\varepsilon)N/t\rceil$ cycles advances past $N$ with
+probability tending to one. The greedy scan of the concatenated witness
+ends at the sum of the cycle advances, hence beyond $Y_N$. For each $\alpha>s/t$ choose $\varepsilon$ small enough
+that the cycles fit in $X_{\lfloor\alpha N\rfloor}$ with probability
+tending to one. The law of large numbers, followed by
+$\varepsilon\downarrow0$ and continuity in $\alpha$, yields
+$D(s/t)\le w/t$. By convexity the chords between
+$(27/53,19/53)$, $(7/13,9/26)$ and $(r_+,1/3)$ give the second row,
+rounded upwards. Here $r_+$ is the certified upper endpoint for $\rho$
+in Appendix~\ref{cert:section}. The exact cycle arithmetic is in
+\texttt{code/upper\_shape.py}.
+
+\paragraph{Upper confidence bounds.}
+In a separate experiment the operating-system random source supplied
+$8192$ records of $b=2000$ source bits and $3b$ target bits. For the
+coverage calculation we model all these bits as independent and fair. For a fixed budget $k$ compute
+$Z=\min(F(b,k),3b)/b$ by the endpoint recurrence. Section~\ref{sec:profile} gives
+$\E Z\le f(k/b)$. Under the null $f(k/b)\le1/\alpha$ the factor
+$1+\tfrac34(Z-1/\alpha)$ has mean at most one and is positive for
+every tested budget because $Z\ge k/b$. Markov's inequality bounds
+the probability that the product across records reaches $25000$ by
+$1/25000$. A separate exploratory sample was used to choose five budgets
+per ratio. All 25 budgets were fixed before the confirmation bits were drawn.
+Only the 8192 confirmation records enter the products. The union bound over all 25 tests
+gives simultaneous coverage at least $1-25/25000$. A rejection gives
+an upper confidence bound $\alpha k/b$ on $D(\alpha)$ by inversion.
+The smallest tested budgets at which the null was rejected were $1338,1300,1256,1244,1194$ in column
+order. The archived bits and \texttt{code/certify\_grid.py} reproduce
+each comparison by exact integer arithmetic.

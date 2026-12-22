@@ -1,0 +1,109 @@
+\subsection{The joint law of a bridge}\label{sec:bridge-law}
+The mean and variance in Theorem~\ref{thm:threshold} admit closed
+forms. At each advance of the longest matched prefix, a single lag
+records the effect of all shorter matches on the next advance.
+
+\begin{proposition}\label{prop:bridge-law}
+For $0<x,y\le 1$ the joint probability generating function is
+\begin{equation}\label{eq:bridge-pgf}
+ \E[x^W y^L]=
+ \frac{x y^3}{(2-y)
+ \left(4-2x-xy^2+\dfrac{xy^2(x-1)}{\sqrt{4-x^2y^2}}\right)}.
+\end{equation}
+Consequently
+\[
+ \rho=\frac{4-1/\sqrt 3}{6},\qquad
+ \sigma^2=\frac{103-62/\sqrt 3}{108}.
+\]
+\end{proposition}
+
+\begin{proof}
+Work in physical left-to-right order, using reversal invariance of the
+hitting-time law for each fixed bridge. Given $K=k$, the $k$ short
+labels $a_1,\ldots,a_k$ are independent fair bits. Fix the left
+boundary bit to zero by symmetry. The right reset permits its compulsory
+bit after either final short output. Its additional waiting time is
+therefore an independent $\Geom(1/2)$ variable. We first omit this
+last wait and expose the short labels as needed.
+
+\paragraph{A lag at each advance.}
+After reading a source prefix, let $v_c$ be the greatest attainable
+number of short outputs ending in bit $c$, with $-\infty$ for an
+unattainable bit. Initially $v_0=0$ and $v_1=-\infty$. Put
+$r=\max(v_0,v_1)$ and define
+\[
+ p_c(r)=\max\{i:1\le i\le r,\ a_i=c\},\qquad
+ w_c=\max\{v_c,p_c(r)-1\},
+\]
+where $\max\varnothing=-\infty$. Every length from $0$ to $r$ is
+attainable with some last bit, by truncation. Reading bit $c$ can
+extend a prefix ending in $c$, or any prefix whose next label is $c$
+(Lemma~\ref{local}). Thus for $r<k$ it leaves $v_{1-c}$ unchanged
+and sets $v_c$ to $r+1$ if $a_{r+1}=c$, and to $w_c+1$ otherwise.
+In particular no label beyond $a_{r+1}$ is needed.
+
+Immediately after $r$ increases, exactly one bit $c$ has $v_c=r$.
+This also holds initially. Write $d=r-w_{1-c}$ for the lag. It takes
+values in $\{1,2,\ldots\}\cup\{\infty\}$ and starts at $\infty$.
+The advance is a stopping time for the source and uses only the
+first $r$ labels. Until the first label different from the leader,
+the lag remains infinite. If $r<k$, the label $a_{r+1}$ is fresh. If it differs from $c$, either
+next source bit advances $r$ and leaves lag one. Indeed, if $c$ is
+read then $p_{1-c}(r+1)=r+1$, while if $1-c$ is read the old leader
+still has length $r$.
+
+If $a_{r+1}=c$, let $G$ be the wait for $c$ in the fresh source.
+Before the advance, each $1-c$ increases the trailing effective
+length by one, with $-\infty+1=-\infty$. For $G\le d$ the advance
+takes $G$ bits and leaves lag $d-G+2$. For $G>d$ the first $d$
+bits bring the two lengths level. The next bit advances $r$ and
+leaves lag one. This case takes $d+1$ bits and uses no later
+information about $G$.
+
+\paragraph{Solving the recurrence.}
+The number of short labels has law $\Pr(K=k)=2^{-k-1}$. At each
+advance, including the initial state, stop with probability $1/2$.
+Otherwise generate one fresh label and perform the next advance.
+Let $\Psi_d$ be the generating function of the remaining short outputs
+from lag $d$, giving weight $x$ per source bit and $y^2$ per short
+arch. Set $b=y^2/4$, $z=x/2$, and $C=1/2+bx\Psi_1$. The constant $C$
+accounts for stopping or seeing a label different from the leader.
+The two cases for $G$ give
+\begin{align*}
+ \Psi_d&=C+b\left(\sum_{j=1}^d z^j \Psi_{d-j+2}+xz^d \Psi_1\right)
+ \qquad (1\le d<\infty),\\
+ \Psi_\infty&=C+\frac{bz}{1-z}\Psi_\infty .
+\end{align*}
+Define the auxiliary value $\Psi_0=C+bx\Psi_1$. Subtracting $z$ times
+the equation at lag $d-1$ from that at lag $d$ gives
+\[
+ \Psi_d=(1-z)C+z \Psi_{d-1}+bz \Psi_{d+1}\qquad(d\ge1).
+\]
+The constant particular solution is $\Psi_\infty$. The polynomial
+$bz\xi^2-\xi+z$ has one root in $(0,1)$ and one above $1$, since
+$z(1+b)<1$. Boundedness therefore gives
+\[
+ \Psi_d=\Psi_\infty+(\Psi_0-\Psi_\infty)\xi^d,\qquad
+ \xi=\frac{1-\sqrt{1-bx^2}}{bx}.
+\]
+Substituting $d=1$ and eliminating $C$ and $\Psi_0$ yields
+\[
+ \Psi_\infty=
+ \frac{2-x}{4-2x-xy^2+xy^2(x-1)/\sqrt{4-x^2y^2}} .
+\]
+The compulsory bit contributes $x/(2-x)$. The long arch included in
+$L$ has length $2+\Geom(1/2)$, independent of the labels and source,
+and contributes $y^3/(2-y)$. This proves~\eqref{eq:bridge-pgf}.
+
+The exponential moments justify differentiation at $(1,1)$.
+Applying $x\partial_x$ and $y\partial_y$ to the logarithm of
+\eqref{eq:bridge-pgf} gives means $4-1/\sqrt3$ and $6$. Applying
+these operators twice gives
+\[
+ \Var W=\frac{37-29/\sqrt3}{3},\qquad
+ \operatorname{Cov}(W,L)=\frac{24-13/\sqrt3}{3},\qquad
+ \Var L=10.
+\]
+The formulas follow from $\rho=\E W/6$ and
+$\sigma^2=\Var(W-\rho L)/6$.
+\end{proof}

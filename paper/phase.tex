@@ -1,0 +1,201 @@
+\section{When does the first layer suffice?}\label{sec:phase}
+The layer with zero charge succeeds exactly when the source contains
+some member of $\SAS(Y_N)$. We determine how much source is needed
+when this choice can depend on both strings.
+
+\begin{theorem}[Hitting a shortest absent word]\label{thm:threshold}
+Let
+\[
+ \rho=(4-1/\sqrt 3)/6,\qquad \sigma^2=(103-62/\sqrt3)/108.
+\]
+For every $\epsilon>0$, the event $A_{m,N}=\{d=h(Y_N)\}$ satisfies
+\[
+ \Pr(A_{m,N})\le C e^{-cN}\quad\text{if }m\le(\rho-\epsilon)N,
+ \qquad
+ \Pr(A_{m,N}^{\,c})\le C e^{-cN}\quad\text{if }m\ge(\rho+\epsilon)N
+\]
+for some $c,C>0$ depending on $\epsilon$.
+Writing $z=(m-\rho N)/(\sigma\sqrt N)$, uniformly in $m\ge0$,
+\[
+ \Pr(A_{m,N})=\Phi(z)+O(N^{-1/2}),\quad
+ \Pr(A_{m,N})-\Pr(A_{m-1,N})
+   =\frac{\phi(z)}{\sigma\sqrt N}+O(N^{-1}),
+\]
+where $\Pr(A_{-1,N})=0$. Thus adding one source bit at the threshold
+increases the hit probability by asymptotically
+$1/(\sigma\sqrt{2\pi N})$.
+\end{theorem}
+
+If $v$ contains every length-$k$ word, then $S_k(v)\subseteq S_k(u)$
+is exactly $k$-universality of $u$. Day et al.~\cite{day} compute
+the edit distance to $k$-universality. We keep both words fixed and
+find the first length at which inclusion fails.
+The universality index of $u$ is its number of complete
+arches~\cite{barker,hebrard}. For several targets, deciding whether
+a common absent word of length at most $k$ exists is
+NP-complete~\cite{middendorf}. For a single target, earlier work
+describes the shortest absent words~\cite{kosche}, their
+enumeration~\cite{manea} (see also
+\href{https://arxiv.org/abs/2504.21471}{arXiv:2504.21471}) and the
+number of missing words at the first nonuniversal length~\cite{nearly}.
+The threshold for a fair binary target to contain all length-$k$
+words is $3k$~\cite[Theorem~2]{arrays}. The waiting time has mean
+$3k$ and asymptotically Gaussian fluctuations~\cite[Theorem~4.1]{omnibus}.
+Our window measures the source length needed to realize one shortest
+absent word of the target.
+
+\subsection{Local transitions}
+We record the binary transition rule from the structure in
+Kosche et al.~\cite[Theorems~3.4 and~4.19]{kosche}, in the direction
+needed for our scan.
+Read the target from the right, restarting each time both letters have
+occurred. Written in physical left-to-right order its complete blocks are
+\[
+ u=R A_1\cdots A_H,\qquad A_i=a_i b_i^{\ell_i},
+ \qquad b_i=1-a_i,\quad\ell_i\ge1 .
+\]
+The remaining prefix \(R\) has at most one type of letter. For the
+random target $Y_N$ write $H_N$ for its number of complete arches.
+
+\begin{lemma}\label{local}
+We have \(h(u)=H+1\). A word \(y_1\cdots y_{H+1}\) is in \(\SAS(u)\)
+precisely when \(y_1\) is absent from \(R\) and, for each \(i\),
+\[
+ y_{i+1}=a_i\quad(\ell_i\ge2),\qquad
+ y_{i+1}\in\{y_i,a_i\}\quad(\ell_i=1).
+\]
+\end{lemma}
+\begin{proof}
+Every length-\(H\) word fits by taking one letter per complete
+block. If \(R\) supplies \(y_1\), the remaining letters fit. If some
+\(A_i\) supplies \(y_i y_{i+1}\), the preceding and following blocks
+can each supply their single letters. If neither happens, greedy
+matching consumes exactly one bit per block and leaves the final bit
+unmatched. The absent binary words of length two for \(ab^\ell\) end in
+\(a\), together with \(bb\) when \(\ell=1\). At least one word satisfies
+these choices, including at \(H=0\).\end{proof}
+
+The least prefix length of a given source realizing any member of
+\(\SAS(u)\) follows by keeping two greedy endpoints. Initially each
+allowed first bit gets its first occurrence, with infinity for a
+disallowed or missing bit. At block \(A_i\), advance the smaller
+endpoint to its next \(a_i\). If \(\ell_i=1\), also advance the old
+\(b_i\) endpoint to its next \(b_i\). Otherwise make that endpoint
+infinite. Successor tables give linear time in the total input length.
+
+\subsection{Regeneration at forced letters}\label{sec:bridges}
+Call \(A_i\) a \emph{reset} when \(\ell_i\ge2\). Its output bit
+\(y_{i+1}\) is fixed. Between two consecutive resets define a bridge
+language \(B\) in physical left-to-right order. Take the left reset
+output \(s\) as given, emit one allowed bit per intervening short
+block, then emit the compulsory right reset bit. For \(K\) short
+blocks this consumes \(K+1\) source positions in a trace. The bit \(s\)
+belongs to the adjacent segment. At fixed reset letters the languages
+of successive segments concatenate.
+
+Couple a target of deterministic length \(N\) as the reversal of the
+first \(N\) symbols of an infinite IID fair stream. Index the exposed
+arches from the physical right end. The pairs \((a,\ell)\) of complete
+arches are IID by the coupon-collection renewal for a single random
+word~\cite{omnibus}. Each label \(a\) is fair and independent of
+the repeat count \(\ell\), with \(\Pr(\ell=j)=2^{-j}\) for \(j\ge1\). The pairs refer to the infinite stream before truncation at $N$. After a reset, generate fresh
+arches through the next reset. The target length increment \(L\)
+includes the newly sampled reset and excludes the former reset, so
+\[
+ \Pr(K=k)=2^{-k-1},\qquad L=2K+1+\ell_{\rm long},\qquad \E L=6 .
+\]
+Here \(\ell_{\rm long}\) has the law of \(\ell\) conditional on
+\(\ell\ge2\).
+
+Read a second independent stream as source in the same physical
+right-to-left order. For this segment take the earliest prefix
+containing some element of the reversed language \(B^{\rm rev}\)
+and denote its length by \(W\). For every fixed \(B,m\), the event
+that a fair length-\(m\) word contains a member of \(B^{\rm rev}\)
+has the same probability as the corresponding event for \(B\).
+This follows by reversing the source. Thus the conditional
+hitting-time distributions for these two languages agree, even though
+regeneration for a deterministic length target proceeds right-to-left.
+
+\begin{lemma}
+After the first reset, successive \((L_i,W_i)\) are IID and have
+exponential moments in a neighborhood of zero.
+\end{lemma}
+\begin{proof}
+At the beginning of a bridge, its right reset label is known.
+The fresh target arches are independent of the past. Conditional on
+these arches, earliest completion is a stopping time in fresh source
+bits, and the unread source is again independent and fair. A global
+exchange of bits shows that the conditional distribution of \((L,W)\)
+is the same for either value of the known label. In particular, conditional on any past history, the law of the next
+cost pair is the same mixture of fresh arches and fresh source waits.
+The two languages can share a bit while these pairs are independent. Given a bridge,
+the cost \(W\) is bounded by the waiting time for any one admissible
+word of its length. This is a sum of \(K+1\) geometric variables of
+parameter \(1/2\). Since \(K\) has a geometric tail, both claimed
+exponential moments follow.\end{proof}
+
+\subsection{The stopping time for a finite target}
+Let \(T_N\) be the first right-to-left source prefix containing the
+reversal of an element of \(\SAS(Y_N)\) in this coupling. At fixed
+\(m,N\), reversal invariance gives \(\Pr(T_N\le m)=\Pr(A_{m,N})\).
+Taking the earliest completion of each segment is optimal because
+every continuation from a later position fits after an earlier one.
+
+The right target piece through the first reset has an exponential
+tail. The corresponding source piece consists of the short-block
+outputs to its right, with the adjacent reset bit given as boundary
+data. The left target piece beyond the last completed reset can
+contain several short arches and the partial \(R\). Its source piece
+includes the leading bit absent from \(R\) and the output of that last
+reset. At least one choice always exists by Lemma~\ref{local}.
+The left target length is bounded by the length of the next complete
+bridge in the infinite stream. Even though the number of completed
+bridges depends on their lengths, the maximum of the first \(N+1\)
+bridge lengths has tail at most \(C(N+1)e^{-cx}\) at \(x\).
+Given the target, the cost of either source boundary piece is bounded
+by the waiting time for one fixed admissible boundary word, whose
+length is at most the corresponding number of arches plus two.
+Condition first on the entire target. The number of full bridges is then fixed, and at each greedy completion the unread source bits are independent and fair. The bound on boundary lengths can now be averaged over targets.
+Splitting at boundary word length \(x/4\) and applying a
+geometric-sum tail bound gives the same form of tail estimate for
+the source errors. The event that no reset occurs by \(N\) has
+exponentially small probability.
+
+Consequently the target and source endpoint costs are
+\(O_{\Pr}(\log(N+2))\), and exceed any fixed \(\epsilon N\) only with
+exponentially small probability. Let \(J_N\) be the number of full
+bridges beyond the initial piece. With target and source endpoint
+contributions \(R_N,S_N\), respectively, outside the no-reset event,
+\[
+ N=\sum_{i\le J_N}L_i+R_N,\qquad T_N=\sum_{i\le J_N}W_i+S_N .
+\]
+Set \(\rho=\E W/6\). Chernoff bounds for sums of \(L_i\) place
+\(J_N/N\) within any fixed \(\eta>0\) of \(1/6\), except with
+exponentially small probability. Bound the sum of the nonnegative
+\(W_i\) between its values at those two deterministic indices and
+apply Chernoff bounds once more. Taking \(\eta\) small gives exponential
+concentration of \(T_N/N\) about \(\rho\).
+
+The variance rate is the renewal-reward expression
+$\Var(W-\rho L)/\E L$ (cf.~\cite[Theorem~1.4]{janson}).
+We evaluate both constants below and retain the endpoints in the
+generating function to prove the uniform and local estimates.
+
+\input{renewal}
+\input{finite}
+
+\subsection{The cost of preselecting a witness}\label{sec:preselect}
+Suppose we choose one member of $\SAS(Y_N)$ using the target and
+auxiliary randomness independent of the source. Its length is
+$H_N+1$. Conditional on this word, its earliest completion
+in $X$ is a sum of $H_N+1$ independent geometric waiting times of mean two.
+The target arches have mean length three and exponentially decaying tails.
+Renewal concentration for their count, followed by geometric-sum
+concentration, places this completion time within $\epsilon N$ of $2N/3$
+except with exponentially small probability, for every fixed $\epsilon>0$.
+A union bound gives the same conclusion for all members of any
+such list of size $\exp(o(N))$. Thus, for $m=\lfloor\alpha N\rfloor$
+and $\rho<\alpha<2/3$, with high probability the first layer finds
+a witness and the entire preselected list misses. For example,
+$\alpha=3/5$ lies in this range.

@@ -1,0 +1,837 @@
+\section{The limiting separation length at fixed ratios}\label{sec:shape}
+In the interval $1/2<\alpha<\rho$, the expected running times
+of the layer and interval searches in isolation are quadratic in $N$.
+To compare their initial
+state counts we need the leading term of the layer count.
+This requires the limiting length of a shortest separator.
+
+\begin{theorem}[Limit shape]\label{thm:shape}
+There is a continuous, convex function $D$ on $(1/2,\infty)$ such that,
+whenever $m/N\to\alpha>1/2$, $d/N\to D(\alpha)$ in probability.
+For each fixed \(\alpha>1/2\) and \(\varepsilon>0\), there are
+\(c,C>0\) and \(N_0\), depending only on \(\alpha,\varepsilon\), such that
+for \(m=\lfloor\alpha N\rfloor\) and all \(N\ge N_0\),
+\[
+   \Pr\!\left(\left|d/N-D(\alpha)\right|>\varepsilon\right)
+       \le C e^{-cN}.
+\]
+$D$ can be approximated by two-sided finite-block bounds to arbitrary
+precision at each computable $\alpha>1/2$. It decreases strictly on
+$(1/2,\rho)$, where $D(\alpha)>1/3$, and equals $1/3$ for
+$\alpha\ge\rho$.
+\end{theorem}
+
+The event \(d=h(Y_N)\) records a hit at the shortest possible length.
+To recover the optimal length on either side of the transition, extend
+the target to an infinite fair word \(Y\), with \(Y_N\) as its prefix.
+Let \(T_Y(z)\) be the greedy completion index of \(z\), with
+\(T_Y(\emptyset)=0\). For \(0\le k\le m\) define
+\[
+ F(m,k)=\max\{T_Y(z):z\preceq X_m,\ |z|\le k\}.
+\]
+Every selected word extends to a length-\(k\) subsequence of \(X_m\).
+Consequently, the same maximum is attained over words of length exactly
+\(k\), \(F(m,m)=T_Y(X_m)\), and
+\begin{equation}\label{eq:inverse-separation}
+ d(X_m,Y_N)\le k\quad\Longleftrightarrow\quad F(m,k)>N .
+\end{equation}
+We construct a nondecreasing concave \(3\)-Lipschitz function
+\(f:[0,1]\to[0,2]\), with \(f(0)=0,\ f(1)=2\), such that for every
+\(\varepsilon>0\) there are \(c,C>0\) with
+\begin{equation}\label{eq:uniform-profile}
+ \Pr\!\left\{\sup_{0\le t\le1}
+ \left|F(m,\lfloor tm\rfloor)/m-f(t)\right|>\varepsilon\right\}
+ \le Ce^{-cm}.
+\end{equation}
+For \(\alpha>1/2\), the equation \(f(t_\alpha)=1/\alpha\) will have
+a unique solution. By \eqref{eq:inverse-separation} the curve in
+Theorem~\ref{thm:shape} is \(D(\alpha)=\alpha t_\alpha\).
+
+For two random words of equal length, Chv\'atal and
+Sankoff~\cite[Section~3]{chvatal-sankoff} use superadditivity to
+obtain the limiting mean length per letter of a longest common
+subsequence (LCS). Alexander~\cite[Section~2]{alexander} bounds the
+finite-length error by summing exponential moments over possible
+endpoints of an alignment block. Lueker~\cite[Theorem~3.13]{lueker}
+proves convergence of finite-state upper bounds for the LCS constant
+under a regularity and covering condition. For directed separation,
+the source block has a fixed length and a budget of selected letters.
+Its maximal greedy completion index is a stopping time in the target,
+and our upper bound sums over allocations of the budget to source blocks.
+
+\subsection{A superadditive profile}\label{sec:profile}
+Given \(X_m\), the maximal completion index is a stopping time in \(Y\).
+Indeed, the event \(F(m,k)\le j\) depends only on its first \(j\) letters.
+Split an independent source into consecutive blocks of prescribed sizes
+and budgets. In each block take a word achieving its maximal completion
+index from the current target position. The concatenation is admissible,
+and the resulting target increments are independent with the individual
+block laws. In particular the means \(a(m,k)=\E F(m,k)\) are
+superadditive jointly in \((m,k)\). Two elementary bounds are
+\[
+ 2k\le a(m,k)\le\min(2m,3k).
+\]
+The lower bound uses the first \(k\) source letters, whose conditional
+mean completion time is \(2k\). For the
+right side use the completion time of \(X_m\), or the time to collect
+\(k\) consecutive complete binary arches in the target. Each such arch
+has mean length three and supplies either bit.
+
+For a rational number \(t=p/q\), Fekete's lemma along multiples of
+\((q,p)\) gives
+\[
+ f(t)=\sup_{j\ge1}a(jq,jp)/(jq).
+\]
+Rational convex combinations of long blocks give concavity on rational
+arguments. Thus \(f\) extends continuously inside the interval, and
+\(2t\le f(t)\le\min(3t,2)\) gives continuity at both ends. Concavity
+and \(f(t)\le3t\) imply the Lipschitz bound. For rational \(t\), arbitrary
+source lengths and floored budgets lie between the neighboring multiples
+of \((q,p)\) under the common coupling. This proves convergence of
+the means. Monotone rational approximation extends it to real \(t\).
+
+For rational \(t\), repeat a fixed block of size \(b\) with \(tb\)
+integral. The weak law for the independent concatenated increments gives
+a probability lower bound at \(a(b,tb)/b-\epsilon\) for \(F/m\). Taking
+the supremum in \(b\) proves \(\Pr(F/m<f(t)-\epsilon)\to0\). Rational
+approximation works also for real \(t\). The negative part of
+\(F/m-f(t)\) is bounded and tends to zero in probability. Convergence
+of its mean and convergence of \(\E F/m\) now give \(L^1\) convergence.
+Concavity and monotonicity imply strict increase below level two.
+For \(m/N\to\alpha>1/2\) choose \(t_-<t_\alpha<t_+\) arbitrarily
+close to \(t_\alpha\). With probability tending to one,
+\(F(m,\lfloor mt_-\rfloor)\le N<F(m,\lfloor mt_+\rfloor)\).
+Equation~\eqref{eq:inverse-separation} then gives
+\(d/N\to\alpha t_\alpha\) in probability. The inverse is continuous
+at each level below two.
+The threshold theorem and \(H_N/N\to1/3\) give \(D=1/3\) above \(\rho\).
+Continuity extends this conclusion to \(\rho\). The inverse of \(f\)
+on levels less than two is convex, so its perspective
+\(\alpha f^{-1}(1/\alpha)\) is convex. Coupling source prefixes gives
+monotonic decrease in the weak sense. Once the strict gap below
+\(\rho\) is established, convexity rules out any flat subinterval
+there, since all subsequent slopes would then have to be nonnegative.
+
+\subsection{Effective bounds and concentration}
+The following upper certificates turn the finite-block supremum for the
+mean into a two-sided approximation scheme. Take positive integers \(J,b\)
+with \(J\mid b\), \(G=\{0,b/J,\ldots,b\}\), \(0\le c\le3\) and
+\(0<\theta<b\log 2\). For any rational \(t\) with \(tb\) integral,
+\begin{align*}
+ \frac{a(b,tb)}b&\le f(t),\\
+ f(t)&\le c(t+1/J)+
+ \frac1\theta\log\sum_{g\in G}\E
+ \exp\!\left\{\theta\bigl(F(b,g)/b-cg/b\bigr)\right\}.
+\end{align*}
+To prove the upper bound take \(r\) source blocks of size \(b\).
+Every admissible subsequence splits into block subsequences. Round their lengths up
+to \(g_i\in G\), so that \(\sum g_i\le rb(t+1/J)\). For a fixed vector
+of rounded budgets, the largest possible endpoint results from successive
+block maximization because greedy completion is monotone in
+the starting target index. The increments \(F_i\) in this construction
+are independent with laws \(F(b,g_i)\). For that vector the exponential
+moment of \((\theta/b)\sum_i(F_i-cg_i)\) factors. Bound the exponential
+of the maximum by a sum over the rounded budget vectors. Extending
+this sum to all of \(G^r\) after centering gives
+\[
+ \E \exp\!\left\{\theta\bigl(F(rb,rtb)/b-rc(t+1/J)\bigr)\right\}
+ \le \left(\sum_{g\in G}\E e^{\theta(F(b,g)-cg)/b}\right)^r .
+\]
+Taking logarithms, applying Jensen's inequality on the left, and
+dividing by \(r\theta\) gives the upper bound in the mean limit.
+
+These bounds approximate arbitrarily closely. Given \(t\), take a
+supporting slope \(c\in[0,3]\) of the concave shape there. Choose \(J\)
+large, then \(\theta\) large compared with \(\log(J+1)\), then \(b\to
+\infty\) through the required multiples. The finitely many normalized
+variables \(F(b,g)/b\) converge to \(f(g/b)\). Their exponentials at
+fixed \(\theta\) are uniformly integrable as \(b\to\infty\), since
+\(F(b,g)\) is bounded by a sum of \(b\) independent
+\(\Geom(1/2)\) variables on \(\{1,2,\ldots\}\), whose normalized
+exponential moments at \(2\theta\) stay bounded. The limiting upper
+bound is at most \(f(t)+c/J+\log(J+1)/\theta\).
+
+For every finite block, one can average over all \(2^b\) source words.
+For each source, enumerate its length-\(g\) patterns, and read an iid
+target while greedily matching them all in parallel. After any finite
+target prefix, record the vector of the matched prefix lengths. This
+is a finite absorbing Markov chain with rational transition
+probabilities. For a fixed source its vector has at most $P$ components,
+where $P=\min\{2^g,\binom bg\}$, and each component takes at most
+$g+1$ values. Even before averaging over sources, this direct state
+bound of $(g+1)^P$ can be large. For $b=8$, $g=4$ it gives $5^{16}$.
+\texttt{code/finite\_shape.py} keeps the maximal unmatched suffixes
+under subsequence order. Covering one also covers every suffix below
+it. Across all $256$ source words it uses just $571$ distinct residual
+sets and gives $a(8,4)=23049/2048$. The absorption time has law
+\(F(b,g)\). Standard finite
+linear equations compute its mean and probability generating function
+at every rational \(1<z<2\). Alternatively, finite target enumeration
+with the negative-binomial tail bound computes the exponential moments
+to arbitrary accuracy. By continuity of finite-block bounds, one can
+enumerate rational \(c,\theta\) with rigorous interval arithmetic.
+At rational \(t\), dovetail both bounds until their gap meets a desired
+tolerance. The Lipschitz bound gives uniform approximation by a rational
+grid. To invert at a computable level \(s=1/\alpha\in(0,2)\) with
+tolerance \(\epsilon\), enumerate rational brackets \(p<q\) of
+width less than \(\epsilon\). For each bracket test
+\(f(p)<s<f(q)\) by refining a certified upper bound for \(f(p)\),
+a lower bound for \(f(q)\), and a rational enclosure for \(s\).
+Strict increase through the given level guarantees that one test
+terminates. It returns \(p<t_\alpha<q\), and multiplication by
+\(\alpha\) gives a corresponding enclosure for \(D(\alpha)\).
+The enumeration establishes computability. Its cost as a function of
+the requested precision remains open.
+
+The same certificates give \eqref{eq:uniform-profile}. At a rational
+\(t\), fix a lower certificate \(a(b,tb)/b>f(t)-\epsilon/2\). A
+Chernoff lower-tail bound on the independent increments over full
+size-\(b\) blocks bounds the probability of falling below
+\(f(t)-\epsilon\) exponentially in \(m\). For the upper tail, fix an
+upper certificate less than \(f(t)+\epsilon/2\). The exponential-moment
+bound in its proof and Markov's inequality give probability at most
+\(\exp(-r\theta\epsilon/2)\) of exceeding \(f(t)+\epsilon\) for \(r\)
+blocks. Arbitrary lengths fit between adjacent block multiples by
+monotonicity. Finally use a sufficiently fine, fixed rational grid in
+\(t\) and the Lipschitz bound on \(f\) to obtain the displayed uniform
+estimate. In particular the shape convergence holds almost surely
+under any common coupling. To obtain the fixed-ratio bound in
+Theorem~\ref{thm:shape}, fix \(\alpha>1/2\), \(\varepsilon>0\) and put
+\(m=\lfloor\alpha N\rfloor\). Choose \(t_-<t_\alpha<t_+\) in \((0,1)\)
+with \(\alpha(t_+-t_-)<\varepsilon/2\). Strict increase through the level
+\(1/\alpha\) gives a positive gap
+\[
+ \eta=\tfrac13\min\{1/\alpha-f(t_-),\,f(t_+)-1/\alpha\}.
+\]
+Set \(k_\pm=\lfloor mt_\pm\rfloor\). Since \(N/m\to1/\alpha\), on the
+event that the supremum in \eqref{eq:uniform-profile} is at most \(\eta\)
+we have \(F(m,k_-)\le N<F(m,k_+)\) for all sufficiently large \(N\).
+Thus \eqref{eq:inverse-separation} gives \(k_-<d\le k_+\).
+Both \(k_\pm/N\) are then within \(\varepsilon\) of
+\(D(\alpha)=\alpha t_\alpha\). The exceptional probability is at most
+\(C_\eta e^{-c_\eta m}\), and \(m\ge\alpha N/2\) for large \(N\).
+
+\subsection{A linear excess below the threshold}\label{sec:linear-excess}
+Write \(H=H_N\) and \(Y_N=R A_1\cdots A_H\) in its right-to-left arch decomposition
+in physical order. The local conditions for a shortest absent word \(y_1\cdots y_{H+1}\) require \(y_1\) absent from \(R\)
+and \(y_i y_{i+1}\) absent from \(A_i\) for each \(i\).
+If \(A_i=a_i(1-a_i)^{\ell_i}\), then \(y_{i+1}=a_i\) is forced
+when \(\ell_i\ge2\). These arches are the resets.
+
+Let \(z\) be any absent subsequence of length \(H+1+e\).
+Greedily read \(z\) across \(R,A_1,\ldots,A_H\). No prefix of the
+target can complete \(z\). Each complete arch consumes at least one
+letter. The total number consumed beyond this one per arch, including
+the letters consumed in \(R\), is at most \(e\). Record the first
+pending letter before each complete arch and the first pending letter
+after the last one. These \(H+1\) letters form a subsequence of \(z\).
+Whenever an arch consumes exactly one letter it cannot contain its
+two successive pending letters as a subsequence, by greedy maximality.
+Hence at most \(e\) of the recorded local transitions violate the
+shortest-absence rule.
+
+In a complete bridge from one reset bit to the next, the outputs
+exclude the left boundary bit and include the right boundary bit. Remove
+the bridge of each violating transition and, for a violated reset,
+the adjacent bridge that inherits its bit. In a segment of $n\ge2$
+consecutive bridges each violation thus affects at most two adjacent
+indices. A lone affected index, including one at either end, can be
+padded with a neighbor inside the segment. Hence all affected bridges
+can be covered by at most $e$ edges of the path $1,\ldots,n$. Deleting
+the union removes at most $2e$ bridges. Padding only discards further
+constraints.
+In every remaining bridge the recorded outputs belong to its legal
+language. Their concatenation in physical order embeds in \(z\).
+
+In the right-to-left construction, the complete bridges beyond the
+initial boundary give independent, identically distributed length and
+cost pairs with exponential tails and means \(\E L=6,\ \E W=6\rho\). This statement
+also gives independence of the source costs at any deterministic
+subsequence of bridge indices. Indeed, skip the unselected target
+bridges without advancing the source. At every retained bridge
+the unread source is fresh, and its cost law is the same for either
+inherited boundary bit by complementation.
+
+Fix \(\alpha<\rho\). Choose \(\eta>0\) so that \(q=\lfloor
+(1-\eta)N/6\rfloor\) complete bridges from the right exist except on
+an event of exponentially small probability, and
+\((1-\eta)\rho>\alpha\). The first boundary offset has an exponential
+tail, so the first assertion follows from a Chernoff bound on the
+sum of the \(q\) bridge lengths. For any set of \(s\) deleted indices,
+the probability that the remaining bridges can be embedded in \(X_m\)
+is at most \(\Pr(\sum_{i=1}^{q-s} W_i\le m)\) in the infinite-stream
+coupling, where the \(W_i\) are independent. For \(s\le 2\delta N\)
+and sufficiently small fixed \(\delta>0\), this probability is bounded
+by \(\exp(-cN)\) for some \(c>0\) uniform in \(s\) and small \(\delta\).
+It suffices to sum over edge starts, giving at most
+\(\sum_{i\le\delta N}\binom{q-1}i=\exp(O(\delta\log(1/\delta))N)\)
+choices. For each choice the surviving indices are deterministic.
+Decrease \(\delta\) until this exponent is smaller than \(c\). Therefore
+with exponentially high probability no separating word of length
+\(H+1+\lfloor\delta N\rfloor\) or smaller exists. Since \(H/N\to1/3\),
+the claim \(D(\alpha)>1/3\) follows for \(1/2<\alpha<\rho\).
+This completes the proof of Theorem~\ref{thm:shape}.
+
+\paragraph{Why the direction matters.}
+H\'ebrard's linear algorithm~\cite{hebrard} for binary words finds a
+shortest distinguishing subsequence by minimizing over both directions.
+Near $\rho$, with probability $1-e^{-\Omega(N)}$, every
+such optimum occurs in the target and is absent from the source. Indeed, fix $x$ and put
+$m=\lfloor\rho N+x\sqrt N\rfloor$. The block counts in
+Section~\ref{sec:phase} give $h(Y_N)-h(X_m)\ge cN$ outside an
+exponentially unlikely event, for any fixed $0<c<(1-\rho)/3$.
+Then $Y_N$ contains every word of length $h(X_m)$, so
+\[
+ d(Y_N,X_m)=h(X_m)<h(Y_N)\le d(X_m,Y_N).
+\]
+By Theorem~\ref{thm:shape} and the same block concentration, the
+normalized gap $[d(X_m,Y_N)-d(Y_N,X_m)]/N$ tends in probability
+to $(1-\rho)/3$.
+
+\subsection{The two-search baseline at fixed ratios}\label{sec:compare}
+Here we omit tabulation ($U=\infty$) to compare the two search
+costs separately. For finite $U$, Section~\ref{sec:branches} already
+shows that the square search takes over at every fixed interior ratio.
+At fixed $1/2<\alpha<\rho$, with $m=\lfloor\alpha N\rfloor$,
+\[
+   \mathcal A/N^2\xrightarrow{\Pr}\alpha-1/2,\qquad
+   \mathcal L/N^2\xrightarrow{\Pr}D(\alpha)-1/3 .
+\]
+For the first limit, apply a binomial tail bound to the counts in
+columns $1,\ldots,N$ from Theorem~\ref{thm:area} and take a union
+bound. Column zero adds at most $m$ entries. The second limit follows
+from Theorem~\ref{thm:shape} and $h(Y_N)/N\to1/3$ in probability
+since containment has vanishing probability.
+
+By Theorem~\ref{thm:shape}, the two limits are continuous.
+The first increases from zero and the second decreases strictly to
+zero. They agree at a unique ratio $\alpha_*$. For $1/2<\alpha<\alpha_*$
+the switching probability $\Pr\{\mathcal A<\mathcal L\}$ tends to one.
+For $\alpha_*<\alpha<\rho$ it tends to zero. At equality the leading
+terms alone do not determine the branch.
+
+On switching,~\eqref{eq:visits} gives
+$0\le 2\mathcal A-\mathcal C\le N$
+by the remainder on division by $N+1$. Hence
+\[
+ \frac{\mathcal C}{N^2}\xrightarrow{\Pr}
+ \begin{cases}
+  2(\alpha-1/2),&1/2<\alpha<\alpha_*,\\
+  D(\alpha)-1/3,&\alpha_*<\alpha<\rho .
+ \end{cases}
+\]
+Since $\mathcal C\le 2m(N+1)$, the same limits hold for
+$\E\mathcal C/N^2$. The factor two accounts for the failed passes. This baseline
+uses only the measured area as its budget.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.3cm,axis lines=left,
+xmin=.502,xmax=.582,ymin=-.24,ymax=6.25,
+xtick={.51,.52,.53,.54,.55,.56,.57,.58},xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+ytick={0,2,4,6},xlabel={Source/target length ratio},ylabel={Extra letters per 1000 target bits},
+tick label style={font=\small},label style={font=\small}]
+\addplot[
+  black,
+  mark=*,
+  mark size=1.2pt,
+  mark options={solid,fill=black},
+  line width=0.6pt,
+  error bars/y dir=both,
+  error bars/y explicit
+] table[x=alpha,y=excess,y error=se,row sep=newline] {
+alpha excess se
+0.505 5.7508349 0.0201754
+0.51 4.4280887 0.0177800
+0.515 3.4337044 0.0112763
+0.52 2.6625395 0.0113540
+0.525 2.0419955 0.0074379
+0.53 1.5363097 0.0080304
+0.535 1.1169314 0.0042052
+0.54 0.7869601 0.0051953
+0.545 0.5323291 0.0035940
+0.55 0.3283620 0.0039892
+0.555 0.1838207 0.0022238
+0.56 0.0830293 0.0016251
+0.565 0.0233054 0.0007834
+0.57 0.0010729 0.0002283
+0.575 0.0000000 0.0000000
+0.58 0.0000000 0.0000000
+};
+\addplot[only marks,mark=triangle,mark size=2.8pt,thick]
+ coordinates {(.51,.215) (.52,.141) (.535,.062) (.54,.044) (.56,.003)};
+\draw[densely dashed] (axis cs:.57044,0)--(axis cs:.57044,5.35)
+node[above,font=\small] {$\rho$};
+\end{axis}
+\end{tikzpicture}
+\caption{Mean $1000(d-h(Y_N))/N$ for the same 16 simulated pairs
+at each ratio ($N=2^{20}$, sources truncated at $\lfloor\alpha N\rfloor$).
+All 256 recorded distances were finite. Bars show one pointwise
+Monte Carlo standard error and can be smaller than the dots.
+Open triangles mark certified lower bounds on $1000(D(\alpha)-1/3)$.
+The dashed line marks $\rho$. See the figure legend on p.~\pageref{fig:preparation}.}
+\label{fig:excess}
+\end{figure}
+
+The deterministic bounds in Appendix~\ref{sec:shape-point} imply
+$.500215<\alpha_*<.521$. At $.500215$ the layer limit exceeds
+$.000215$ by strict decrease and the lower bound at $.510$.
+At $.521$ convex interpolation between $.520$ and $.535$ gives
+$D(.521)\le .353575<1/3+.021$.
+
+At $\alpha=.535$, one of the ratios in Table~\ref{tab:counts},
+the bound $D(.535)\le .347625$ gives a direct comparison of mean
+initial visits,
+\[
+  \lim_{N\to\infty}\frac{\E\mathcal C}{\E\mathcal A}
+  =\frac{D(.535)-1/3}{.035}
+  \le \frac{.347625-1/3}{.035}=\frac{49}{120}.
+\]
+Figure~\ref{fig:excess} shows the measured excess length. At
+$\alpha=.535$ its mean is $1{,}117$ letters per million target bits
+with standard error $4.2$. The certified asymptotic lower bound
+is $62$ per million.
+
+\section{Tail bounds for the number of extra layers}\label{sec:edge}
+The two estimates used to count layers in Section~\ref{sec:countlayers}
+depend on the source deficit $g=(\rho N-m)_+$ through $g^2/N$. Equation~\eqref{eq:few-layers} limits what any choice
+of extra letters can save. Proposition~\ref{prop:window} constructs
+a separator within a prescribed budget. Together they determine
+the order of contact of the limit curve with its plateau.
+
+\begin{theorem}[Approach to the plateau]\label{thm:edge}
+For all sufficiently small $\Delta>0$ and some absolute $0<c<C$,
+\[
+ c\Delta^2\le D(\rho-\Delta)-\tfrac13\le C\Delta^2.
+\]
+\end{theorem}
+
+The lower inequality bounds the progress made by a collection of
+bridge languages if a limited number may be skipped. The upper
+inequality uses a coupling in which one extra letter saves order
+$\sqrt B$ source bits over a group of $B$ bridges.
+Bukh and Dong (\href{https://arxiv.org/abs/2009.05869}{arXiv:2009.05869}, Theorems 1, 3 and 4) proved a quadratic departure at the
+saturation boundary of the ordinary longest common subsequence of
+unequal random words, and related it to a one-deletion gain.
+Here the successive constraints are finite languages with shared reset
+bits. We use the conditional expected remaining completion time as a
+potential and a marked two-bridge replacement to compare two scans.
+
+
+\subsection{A lower bound from ordered omission budgets}
+\label{sec:quadratic-lower}
+A separator of excess \(e\) embeds the canonical languages of all
+complete bridges, in order, after at most \(2e\) omissions
+(Section~\ref{sec:linear-excess}). We bound the gain from choosing
+these omissions after seeing the source. This gives both the lower
+bound on the limit shape and a finite-length estimate for counting
+the layers in Theorem~\ref{thm:scan}.
+
+\begin{lemma}[Ordered omission budgets]\label{lem:omissions}
+Fix any sequence of finite nonempty bridge languages, in scan order,
+and let $R$ be the mean canonical completion time in a fresh fair
+source. Assume the mean completion time of each individual language
+is at most $J$. Consider fitting the concatenation into $t$ fair source
+bits, allowing at most $d$ whole languages to be omitted. With probability at least $1-Ce^{-z}$ for $z\ge1$, the greatest
+canonical progress, measured in mean source time, is at most
+\begin{equation}\label{eq:ordered-progress}
+              t+dJ+C\sqrt{t(d+1)}+C\sqrt{t z}.
+\end{equation}
+Completion requires progress \(R\). The constants are absolute.
+\end{lemma}
+\begin{proof}
+
+At each source time, a state records the current bridge and, for every word
+in its language, the length of its greedily matched prefix since entry.
+A language containing the empty word can be removed at zero cost.
+Order states first by bridge index (the terminal state is largest), and
+within a bridge by coordinatewise comparison of prefix lengths.
+At a fixed time the earlier of two entries into the same bridge has read a
+longer suffix of the source prefix, so its vector dominates the other.
+
+Both updates preserve this order. On a common bit, a prefix length stays
+put or increases by one, with the same update for equal lengths. Thus in
+one bridge the leading vector completes no later. Across different bridges
+a single bit can advance the trailing state by at most one bridge. If it
+catches up, it enters with zero prefix lengths. An omission sends either
+state to the start of its next bridge and leaves a terminal state fixed.
+
+Keep one state per budget $i=0,\ldots,d$. After reading a bit, update
+all layers canonically. Then visit layers $i=1,\ldots,d$ in order, keeping
+the larger of the current state and the result of skipping the current
+bridge of layer $i-1$. Apply the same omission updates at time zero.
+Every omission occurs in a gap between bits, including the initial and
+final gaps. Induction on source time and then on the layer within each
+gap shows that the retained state is reachable and dominates every state
+attainable with at most $i$ omissions. The first update covers histories
+that read the bit, and the second covers a last omission in this gap.
+
+For a state let $P=R-r$, where $r$ is its expected remaining canonical
+time with future omissions disabled. On every common future bit stream
+the dominating state finishes no later, so its $r$ is smaller or equal
+and its $P$ is larger or equal. Under a canonical update
+its increment is between zero and two and has conditional mean one
+in every unfinished state (zero in the terminal state). This follows
+from $r=1+(r_0+r_1)/2$ and $r_x\le r$. Dropping the current bridge
+increases $P$ by at most $J$, since its residual mean cost is no
+larger than its full cost. Let $P_i(s)$ be the post-update potential,
+and let $\xi_i(s)$ be the canonical increment from the pre-bit state
+of layer $i$, centered by its conditional mean. The common source-bit
+filtration makes all $\xi_i$ martingale differences with
+$|\xi_i(s)|\le1$. The update gives
+\[
+ P_i(s)\le
+ \max\{P_i(s-1)+1+\xi_i(s),\ P_{i-1}(s)+J\},
+ \qquad P_i(0)\le iJ ,
+\]
+omitting the second term at $i=0$. Iteration yields
+\begin{equation}\label{eq:layer-paths}
+ P_d(t)\le t+dJ+
+ \max_{f(1)\le\cdots\le f(t)}
+              \sum_{s=1}^t\xi_{f(s)}(s),
+ \qquad f(s)\in\{0,\ldots,d\}.
+\end{equation}
+
+\paragraph{A maximal inequality.}
+Write $Z_f$ for the sum in \eqref{eq:layer-paths} and $h(f,g)$ for the number of input
+times on which $f$ and $g$ differ. The maximizing path may depend on the entire source prefix. We apply
+the martingale bound first to deterministic paths. For fixed $f,g$, the increments
+of $Z_f-Z_g$ are centered, bounded by two, and zero except at these
+$h(f,g)$ deterministic times. Azuma's inequality gives
+$\Pr(|Z_f-Z_g|>u)\le 2\exp(-u^2/(8h(f,g)))$ when $h(f,g)>0$.
+Likewise a single $Z_f$ has the Azuma tail at scale $\sqrt t$.
+
+For completeness, a dyadic covering argument bounds the maximum.
+Take $1\le d\le t$. For $d=0$ use the single-path bound, and for
+$d>t$ the absolute bound $t$ suffices. Encode $f$ by its $d$ ordered
+switch times in $\{0,\ldots,t\}$, allowing coincident times and empty
+levels. At scale $k=0,1,\ldots$, round these times down to a grid
+of spacing $\lceil t/(d2^k)\rceil$, giving at most $d2^k+2$ grid points.
+The family of rounded paths
+has cardinality at most
+$\binom{d2^k+d+2}{d}\le \exp(Cd(k+1))$.
+The Hamming distance from a path to its rounding is at most
+$2t2^{-k}$ until the grid becomes exact, and is zero thereafter.
+At scale zero there are at most \(\exp(Cd)\) paths, so the single-path
+Azuma bound and a union bound give
+\(\max_f |Z_{\pi_0 f}|\le C\sqrt{t(d+z)}\) except with probability
+\(Ce^{-z}\). Here \(\pi_k f\) denotes the scale-\(k\) rounding of \(f\). For pairs $(\pi_k f,\pi_{k+1}f)$ arising from the same deterministic path $f$, the Hamming distance is at most $Ct2^{-k}$ by the triangle inequality. The number of distinct pairs is at most the product of the two family sizes, hence at most $\exp(Cd(k+1))$. A union bound
+in the preceding two-path Azuma inequality shows that, except on an
+event of probability $Ce^{-z}$, every such difference at every level
+has size at most
+\[
+          C\sqrt{t2^{-k}\big(d(k+1)+z+k+1\big)}.
+\]
+The sum over levels is at most $C\sqrt{td}+C\sqrt{tz}$.
+Adding the scale-zero bound proves \eqref{eq:ordered-progress}.
+\end{proof}
+
+\paragraph{A uniform lower tail for the excess.}
+Let $m\ge0$, $N\ge1$, $g=\max\{0,\rho N-m\}$ and $s=g^2/N$.
+For absolute $a,c,C>0$ we claim that
+\begin{equation}\label{eq:few-layers}
+ \Pr\{d(X_m,Y_N)\le h(Y_N)+a s\}\le C e^{-c s}.
+\end{equation}
+Containment contributes nothing to this event. It suffices to treat
+$m>0$ and $s\ge s_0$ for a sufficiently large absolute $s_0$, since
+increasing $C$ covers bounded $s$. In particular $m=\rho N-g$
+and $g\ge s$.
+
+Generate the target from the right on an infinite fair stream.
+After the first reset take a deterministic number $n$ of bridges
+and set a cutoff $J$ by
+\[
+ n=\left\lfloor N/6-g/96\right\rfloor,\qquad J=64N/g .
+\]
+Here $n\ge2$ for $s_0\ge192$. The delay $L_0$ through the first reset and the target increments
+$L_1,\ldots,L_n$ are independent, each with mean six and an exponential
+tail (Section~\ref{sec:bridges}). Thus
+$\E\sum_{i=0}^n L_i\le N-g/16+6\le N-g/32$ for $s_0\ge192$.
+Write $B_i$ for bridge $i$ in physical order and $w_i$ for the
+mean source cost given its language.
+With $K_i$ short arches, $w_i\le U_i=2(K_i+1)$ by choosing any one
+admissible word. We have $\E w_i=6\rho$ and $\E U_i^2=24$.
+Discard bridges with $U_i>J$ for free. The retained total mean cost
+$R=\sum_{i=1}^n w_i\mathbf1_{\{U_i\le J\}}$ satisfies
+\[
+ \E R\ge 6\rho n-\frac{24n}{J}
+        \ge \rho N-g/8-6\ge \rho N-g/4 .
+\]
+Indeed, $U_i\mathbf1_{\{U_i>J\}}\le U_i^2/J$. This cutoff keeps the
+expected discarded cost at most $g/16$ while bounding the price of
+each further omission by $J$.
+
+Complement symmetry makes the conditional law of $(w_i,U_i)$ the
+same for either inherited bit, so these pairs are independent across
+the deterministic indices. For any summand $Z$ of $R$ or of the
+length sum, $\log\E\exp(\lambda(Z-\E Z))\le C_0\lambda^2$ for
+$|\lambda|\le\lambda_0$, uniformly in $J$. This follows by Taylor
+expansion since $U_i$ and $L_i$ have exponential moments independent
+of the cutoff. Applying
+Chernoff's bound to each sum separately with $|\lambda|$ a small
+constant times $g/N$ gives
+\[
+ \Pr\left\{\sum_{i=0}^n L_i>N\ \text{or}\
+             R<\rho N-g/2\right\}\le C e^{-c s}.
+\]
+
+Fix a target outside this exceptional event. All $n$ bridges fit,
+including their bounding resets. Mark the bridges affected by a
+separator as in Section~\ref{sec:linear-excess} before intersecting
+the marked set with the retained indices. Thus a separator of excess
+at most $a s$ forces $X_m^{\rm rev}$ to contain a word from each
+retained $B_i^{\rm rev}$ in increasing order of $i$, with at most
+$d=\lfloor 2a s\rfloor$ further omissions. Their total canonical
+mean time is $R$ since each completion leaves fresh source bits.
+Apply \eqref{eq:ordered-progress} with $t=m$ and $z=a s$.
+Outside a conditional event of probability at most $C_{\rm om} e^{-a s}$
+the progress is at most
+\[
+ m+\left[128a+C_{\rm om}\left(\sqrt{2a}+\sqrt a+s^{-1/2}\right)\right]g
+ <m+g/2\le R .
+\]
+Here $C_{\rm om}$ is the constant in Lemma~\ref{lem:omissions},
+$dJ\le128ag$ and $m\le N$. Choose $a$ small first and then
+$s_0$ large so that $a s_0\ge1$ and the bracket is less than $1/2$.
+Completion is impossible under this bound. Averaging over the target
+proves \eqref{eq:few-layers}.
+
+For fixed $0<\Delta<\rho-1/2$ take $m=\lfloor(\rho-\Delta)N\rfloor$.
+Then $s\ge\Delta^2N$. Theorem~\ref{thm:shape} and $h(Y_N)/N\to1/3$
+in probability yield $D(\rho-\Delta)\ge 1/3+a\Delta^2$.
+
+\subsection{One extra letter saves a square-root number of source symbols}
+\label{sec:one-defect}
+All scans in this section run in reversed physical order. A complete bridge
+has a finite language of nonempty words of the same length. Its words
+start with its known right boundary label. When the bridge has no short
+arch, its language consists of that one letter alone, independently of
+the label of the newly reached boundary. Each bridge has this form with
+probability $1/2$. Its new boundary label is a fresh fair bit.
+
+\begin{lemma}[Saving at a stopping time]\label{lem:saving}
+Take a group of $B$ complete bridges and an independent fair source.
+Let $T_0$ be the earliest source time that completes the canonical
+concatenation. There is a scan with completion time $T\le T_0$ that
+uses at most one extra letter and preserves both exterior pending bits.
+Given the group's target data, $T$ is a stopping time in the source
+bits. Write $G=T_0-T$. For either incoming reset bit, averaging over
+the target group and the source gives
+\[
+                 \E G\ge b\sqrt B,\qquad \E G^2\le C B
+\]
+for all $B\ge B_0$, with absolute $b,C,B_0>0$. The next group can
+start at the unread source suffix immediately after $T$.
+\end{lemma}
+\begin{proof}
+\emph{Two scans on one source.}
+Let $\mathcal B$ contain the current group's target data, including
+its incoming reset bit, and write $X_1,X_2,\ldots$ for source bits
+from group entry. The canonical tracker matches each bridge at its
+earliest endpoint, retaining all partial prefixes of its language
+seen since entry. The second tracker, called the leader, may use
+one replacement. Define $T$ as the time the leader finishes the last
+bridge. Both trackers update one bit at a time using
+$\mathcal F_t=\sigma(\mathcal B,X_1,\ldots,X_t)$.
+If they coincide at a bridge boundary, the leader can copy the
+canonical history, which has used no replacement.
+
+Partition the first $3\lfloor B/3\rfloor$ bridges into consecutive
+triples in scan order. Both trackers process bridge I canonically
+whenever they reach it. If I has no short arch and emits only the bit $r$, record at the
+instant $\tau$ when the leader finishes it whether the canonical
+tracker has also finished I. A tie permits a trial on II and III.
+In the lag case both trackers continue canonically from their own
+positions. Other first bridges generate no trial. Leftover bridges
+after the last triple are scanned canonically.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\footnotesize]
+  \node[draw,minimum width=3.2cm,minimum height=1.15cm,align=center] (b1) at (1.7,0) {\textbf{Bridge I}\\matches the known bit $r$};
+  \node[draw,minimum width=3.2cm,minimum height=1.15cm,align=center] (b2) at (5.2,0) {\textbf{Bridge II}\\first needs $c$};
+  \node[draw,minimum width=3.2cm,minimum height=1.15cm,align=center] (b3) at (8.7,0) {\textbf{Bridge III}\\ends the possible trial};
+  \fill (b1.south east) circle (1.5pt);
+  \draw[<-] (b1.south east) -- ++(0,-.40);
+  \node[anchor=north] at (3.30,-.99) {$\tau$: record tie or lag, then reveal $c$};
+\end{tikzpicture}
+\caption{A triple whose first bridge has language $\{r\}$. At $\tau$
+the lagging tracker, if present, is in I or earlier. Its observed
+language and the decision between tie and lag do not use $c$.
+At the end of the whole $B$-bridge group the source splits as
+$X_1\cdots X_T\mid X_{T+1}X_{T+2}\cdots$. Only the prefix enters
+the leader's decision. See the figure legend on p.~\pageref{fig:preparation}.}
+\label{fig:triple-scan}
+\end{figure}
+
+The local replacement is as follows. In physical
+order the marked pair has consecutive left and middle resets of
+respective labels $b$ and $a$, with middle arch $abb$, followed by one short arch
+$ab$ and then the right reset of arbitrary label $c$, where $b=1-a$.
+The table follows the next unmatched letter in physical order. The
+initial $b$ belongs to the left reset. The two rows give the output
+letters after that initial bit.
+\[
+\begin{array}{lcccc}
+ & \text{before }abb & \text{after }abb & \text{after }ab
+       & \text{after the right reset}\\
+\hline
+\text{canonical }aac & b&a&a&c\\
+\text{replacement }bbbc & b&b&b&c
+\end{array}
+\]
+The middle arch consumes two $b$'s in the second row. The short arch
+consumes one more, and the right reset consumes the next $b$ while
+leaving $c$ pending because its only $c$ occurs first. Both rows thus pass
+the same pending letter to the next bridge. In the reversed source
+scan the two outputs are $caa$ and $cbbb$.
+For either \(c\), the two successive short-arch counts must be \(1,0\)
+(probability \(1/8\)). Conditional on this, the middle long arch must
+have exactly two repeated bits, its label must equal the short-arch
+label, and the new left label must be its complement. Each of these
+three requirements has conditional probability \(1/2\), so the
+target mark has probability \(2^{-6}\).
+On a mark, match \(c\) greedily and read the following bits one at
+a time. Stop the trial at the first \(a\), or declare success at the
+third consecutive \(b\). Together the target mark and the three required source bits have
+conditional probability $p=2^{-9}$. Until success, both trackers
+follow the canonical update. Upon success the leading tracker jumps
+to the end of the pair. The canonical tracker has matched $c$ and
+still needs two $a$'s, of mean completion time four. On failure the
+canonical histories continue. At all subsequent boundaries the leader
+finishes no later than the canonical tracker, by monotonicity of
+earliest completion in the starting endpoint. Therefore $T\le T_0$, and the event $\{T\le t\}$ is decided by
+the group's data and the first $t$ source bits. The leading witness at any time has used at most
+one replacement. Each fresh trial starts by taking the full canonical
+history at the common boundary.
+
+\paragraph{A quenched martingale.}
+Condition on the whole target. For a state of a canonical tracker, its
+potential is the expected number of fresh fair source bits needed to
+finish all remaining bridges. The expectation is additive over the
+current residual bridge and all later full bridges. If the current
+potential is $r$ and $r_x$ is its value after a fresh bit $x$, then
+\[
+      r=1+(r_0+r_1)/2,\qquad 0\le r-r_x\le2 .
+\]
+Indeed extra source input can always be ignored, and the first equality
+then gives the upper bound. These changes depend only on the current
+residual bridge. The mean costs of its successors cancel, also on the
+step that finishes the current bridge.
+
+Write $Q$ for the canonical tracker's potential minus the leader's.
+Before time $T$ both trackers are unfinished. Ordinary shared-input
+updates of $Q$ are centered, of absolute size at most two. On a
+successful trial there is additionally a nonnegative jump of exactly
+four, as the two unmatched $a$'s are bypassed. Thus $Q=M+A$ through
+time $T$, where $M$ is the quenched martingale of ordinary updates
+(started at zero) and $A$ is four times the number of successful
+trials so far. The count includes earlier successes even when the
+leader has since copied the canonical history at a tie. The final
+witness uses at most one replacement.
+Stop both processes at $T$. Since $T$ is a stopping time in the source
+for fixed target, the fresh source after $T$ gives
+\[
+       \E(T_0-T)=\E Q_T=\E A_T,
+       \qquad Q_T\ge0,\quad Q_T\ge M_T .
+\]
+For a fixed target, $T_0$ is dominated by the time to match one
+fixed admissible word, a finite sum of geometric variables. This gives
+integrability for optional stopping. Averaging over targets also gives
+an exponential tail at times above a constant times $B$, by the
+independent canonical bridge costs.
+
+\paragraph{A fresh sign or a jump.}
+Put $m=\lfloor B/3\rfloor$. Count single-letter first bridges of
+triples as $S$ if the trackers coincide at their ending boundary and
+as $F$ otherwise. Then $\E(S+F)=m/2$ and
+$\E A_T=4p\E S$. In computing these expectations
+one may reveal target bridges only as the leading tracker needs them.
+Trials in earlier triples read no target belonging to the current one.
+
+For triple $i$ let $\tau_i$ be the time at which the leader finishes
+bridge I. Let $F_i$ be the event that I has a single output letter
+and the canonical tracker lags at $\tau_i$, so that
+$F=\sum_{i=1}^m\mathbf{1}_{F_i}$. Write $\Delta M_t=M_t-M_{t-1}$.
+We use two successive expectations to obtain
+\[
+ \E M_T^2\ \ge\
+ \sum_{i=1}^m \E\!\left[\mathbf{1}_{F_i}
+                (\Delta M_{\tau_i+1})^2\right]\ \ge\ \E F .
+\]
+For the first inequality, fix the group's entire target data
+$\mathcal B$. Orthogonality of the stopped martingale increments
+gives $\E(M_T^2\mid\mathcal B)=
+\E(\sum_{t=1}^T(\Delta M_t)^2\mid\mathcal B)$.
+Keep the terms at $\tau_i+1$ on $F_i$ and average over $\mathcal B$.
+These times are distinct and at most $T$, since bridges II and III
+still lie ahead of the leader.
+
+For the second inequality, condition only on the information
+$\mathcal H_{\tau_i}$ revealed through $\tau_i$ in the sequential
+exposure of Figure~\ref{fig:triple-scan}. On a single-letter bridge
+this includes the source prefix, the earlier target data and the
+language $\{r\}$ of I. The event $F_i$ is then known. The condition
+$K=0$ on bridge I leaves its new reset bit $c$ unexposed and fair.
+The next source bit is fresh, so on $F_i$,
+\[
+ \Pr(c=a,X_{\tau_i+1}=b\mid\mathcal H_{\tau_i})=1/4
+ \qquad(a,b\in\{0,1\}).
+\]
+The lagging tracker's potential drops by $d$ or $2-d$, determined
+by its exposed residual language. The leader must first match $c$,
+so its potential drops by two on $c$ and zero on $1-c$. Averaging
+their squared difference gives
+$\E((\Delta M_{\tau_i+1})^2\mid\mathcal H_{\tau_i})
+=\tfrac12[d^2+(2-d)^2]\ge1$ on $F_i$. Summing proves the claim.
+
+\emph{Moment bounds.}
+Just before a jump the trackers coincide, $Q=0$, and the ordinary
+martingale increment on the jump step is zero. At the last jump we
+therefore have $A_T\le4+\sup_{s\le T}(-M_s)$, also valid without a
+jump. Hence $Q_T\le4+2\sup_{s\le T}|M_s|$. Doob's inequality and
+orthogonality for the stopped bounded increments give
+$\E Q_T^2\le C(1+\E T)=O(B)$, since $\E T\le\E T_0=6\rho B$.
+Conditional on $\mathcal F_T$, the canonical tracker has mean
+remaining time $Q_T$. The shortest admissible continuation has
+length $\ell\le Q_T$ since each source bit can supply at most one letter.
+Waiting for that continuation bounds $G$ from above by a sum of
+$\ell$ independent geometric waits of mean two. Consequently
+$\E(G^2\mid\mathcal F_T)\le 4Q_T^2+2Q_T$, proving $\E G^2\le CB$.
+
+Since $p=2^{-9}$ and $4p\,\E S=\E G\le(\E G^2)^{1/2}$, we have
+$\E S=O(\sqrt B)$. Hence $\E F=m/2-\E S\ge m/4$ for all sufficiently
+large $B$, and $\E M_T^2\ge m/4$. For the fourth moment we have
+$\E M_T^4\le C B^2$. Up to deterministic time $CB$, bounded
+martingale differences give this by integrating the Azuma tail. On
+$T>CB$, use $|M_T|\le 2T_0$ and the canonical exponential bound
+$\Pr(T_0>t)\le e^{-c t}$ for $t\ge CB$ with a suitably large $C$.
+H\"older interpolation gives
+$\E|M_T|\ge(\E M_T^2)^{3/2}/(\E M_T^4)^{1/2}\ge c\sqrt B$. Centering and $Q_T\ge (M_T)^+$
+give $\E G=\E Q_T\ge c\sqrt B$.
+
+\emph{Restart.}
+For every fixed bit string $w$ of length $k$, the stopping-time
+property gives
+$\Pr(X_{T+1}\cdots X_{T+k}=w\mid\mathcal F_T)=2^{-k}$.
+The comparison time $T_0$ may use some of these bits to measure $G$.
+The scan restarts at $T$, so its next group receives that fresh
+suffix and fresh target arches with the inherited reset bit. Exchanging
+zeros and ones preserves the scan and its cost law for either value
+of this bit.
+\end{proof}
+
+\input{critical-window}
+
+\begin{proof}[Proof of Theorem~\ref{thm:edge}]
+For $m=\lfloor(\rho-\Delta)N\rfloor$ the lower bound follows from
+\eqref{eq:few-layers} as shown in Section~\ref{sec:quadratic-lower}.
+For the upper bound take $x=-\Delta\sqrt N$ and
+$q=\lceil A(1+\Delta^2 N)\rceil$ in Proposition~\ref{prop:window}.
+Fix $0<\Delta<\rho-1/2$ small enough that $A\Delta^2<\delta$.
+Then $q\le\delta N$ for all sufficiently large $N$ and
+$\Pr\{d\le h(Y_N)+q\}\to1$. Since $q/N\to A\Delta^2$,
+$h(Y_N)/N\to1/3$ in probability and $d/N\to D(\rho-\Delta)$
+in probability, we obtain $D(\rho-\Delta)\le1/3+A\Delta^2$.
+\end{proof}

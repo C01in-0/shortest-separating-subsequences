@@ -1,0 +1,169 @@
+\section{Two logarithms by subdividing squares}\label{sec:tiles}
+We now tabulate both dimensions of the same directed dynamic program. The obstruction is that
+a single large change in a boundary can defeat a fixed-width
+encoding. We subdivide only when a boundary is too expensive to
+encode at its current scale.
+
+\subsection{The information at a boundary}
+Assume $a,s>0$. Pad the bottom and right to multiples of $B$,
+writing the resulting sizes as $a',s'$. Dummy source letters are
+skipped. Dummy target positions never match. Hence on the padded
+rectangle $D(i,j)=D(\min(i,a),\min(j,s))$. For each real letter $c$ put
+\[
+ U_c(i,j)=D(i,p_c(j)-1).
+\]
+Consider the cells $(i,j)$ of a square $(h,h+k]\times(l,l+k]$ on
+the aligned dyadic grid, $k\in\{B,B/2,\ldots,1\}$. Its inputs are
+\begin{itemize}
+\item the top sequence $D(h,j)$ for $l<j\le l+k$,
+\item the left sequences $D(i-1,l)$ and $U_c(i-1,l)$ for all real
+$c$, indexed by $h<i\le h+k$.
+\end{itemize}
+The outputs are the corresponding bottom and right sequences,
+replacing $h$ by $h+k$ in the top sequence and $l$ by $l+k$ in
+the left sequences. In particular the right sequences use row
+indices $h,\ldots,h+k-1$. Top and bottom are nondecreasing.
+Every vertical sequence is nonincreasing since its target index
+is fixed.
+
+For each new row inside the square, traverse the preceding row
+from left to right. For a real $Y_j=c$, set
+$U_c(i-1,j)=D(i-1,j-1)$, carrying other $U$ values unchanged.
+A dummy target leaves all of them unchanged. For real $X_i$ take
+the smaller of $D(i-1,j)$ and $1+U_{X_i}(i-1,j)$, preferring a skip
+on a tie. For a dummy source take $D(i-1,j)$. This implements
+\eqref{eq:row}. The left $D$ sequence supplies the predecessor
+at the first column. These interfaces suffice even if the last
+occurrence lies arbitrarily far to the left.
+
+\subsection{Small descriptions at each scale}
+Set
+\[
+    R_k=(B/k)^3,\qquad T_k=kR_k=B^3/k^2,\qquad
+    \spanval(z)=\max z-\min z .
+\]
+A length-$k$ sequence is \emph{small} if its span is at most $T_k$.
+The threshold satisfies $T_{k/2}=4T_k$ when $k>1$.
+Store the minimum as a separate word. In increasing order, write
+each successive difference as a quotient and remainder modulo $R_k$.
+The remainders take at most $3k\log(B/k)=O(B)$ bits in total
+(their width is zero at $k=B$). Unary quotients with
+delimiters take at most $2k$ bits since their sum is at most $k$.
+Orientation is fixed by the side. Thus the normalized sequence fits
+in $O(B)$ bits, even when one jump is much greater than $B$.
+
+\begin{lemma}[Local lookup]\label{lem:key}
+For a square with small inputs, a constant number of word operations
+suffices to test whether every output is small. If so, the same
+lookup returns their normalized descriptions and bases. With two
+local coordinates it also returns the decision at that cell.
+\end{lemma}
+\begin{proof}
+There are $|\Sigma|+2$ input minima. Sort them, retaining side
+identities and breaking ties by a fixed order. Translate the smallest
+to zero and replace each adjacent gap $g$ by
+\[
+             \min(g,H_k),\qquad H_k=2T_k+k+1 .
+\]
+Use the order, clipped gaps, normalized inputs, $k$ and the two
+length-$k$ letter strings (including dummy marks) as a table key.
+Each gap needs $O(\log(B+1))$ bits. The alphabet is fixed,
+so sorting takes constant time and the key uses $O_\Sigma(B)$ bits.
+
+Every candidate and copied value arises from some input minimum plus
+an offset between $0$ and $T_k+k$. Indeed a path through the square
+adds at most one per row. In a group of bases with no clipped gap
+between them, all values translate together. Across a clipped gap
+any values on opposite sides remain separated, in the same order, by at
+least $H_k-(T_k+k)>T_k$ even after clipping. Induction over the
+updates preserves all comparisons, ties and winning origins.
+There is no special infinity test inside the square, since the
+minimum in~\eqref{eq:row} enforces the cap.
+
+An output meeting two such groups fails the span test both before
+and after clipping. An output in just one group has unchanged span
+and normalized code. To restore its absolute minimum the table
+returns the identity of the input base from which that minimum
+descends and the offset added to it. Return endpoint offsets as well. Build the entries by the local
+recurrence with origin labels, using the table size convention above.
+\end{proof}
+
+\subsection{Splitting, joining and charging the work}
+Represent a small sequence by its code, base and endpoints.
+Represent any other sequence by its endpoints and pointers to its
+two halves. Splitting a small sequence uses a table on its normalized
+code. Both halves are small. For a large sequence use its children.
+When joining, first test the parent span from the outer endpoints.
+If the parent is small, both children are small, and their base
+difference has magnitude at most $T_k$. A table on the two codes,
+their relative base offset and the scale returns the normalized
+parent. Otherwise retain the pair of children. These auxiliary
+tables also use $O_\Sigma(B)$-bit keys. Splitting and joining cost
+constant time. A small sequence occupies one node. On splitting a
+large one, transfer the two children and recycle the parent. Joining
+into a small parent consumes two single nodes.
+
+Pack each input in its current orientation into aligned blocks of
+$B$ letters, with a fixed power-of-two bit width per letter.
+This takes $O(a'+s')$ time. Each dyadic substring lies within one
+block, so a shift and a mask extract it. Precompute masks and
+field widths for all scales.
+
+Process $B$-row slabs from top to bottom and their $B$-squares from
+left to right. On the outer boundaries the top is all $M$, the left
+$U$ sequences are zero and the left $D$ sequence is $M$ at row index
+zero and one afterwards. Initialize these trees directly in $O(a'+s')$
+time. If an input is large, or the lookup rejects an output, split
+into four equal squares. Process upper left, upper right, lower left,
+lower right, passing shared edges and joining the outputs. Otherwise
+use the lookup. A unit square always succeeds. By the interface
+recurrence and Lemma~\ref{lem:key}, induction gives the exact bottom
+profile. Decode it in $O(s')$ time and ignore the padding. In traceback
+mode store the accepted keys and their locations in processing order.
+
+\begin{lemma}[Number of squares]\label{lem:charge}
+The computation visits $O(a's'/B^2)$ squares, including rejected ones.
+\end{lemma}
+\begin{proof}
+At scale $k$ consider the entire aligned grid, including squares
+never visited. Sum the spans of its input and output sequences.
+For a horizontal boundary each row telescopes over disjoint column
+intervals and has total change at most $M$. For a vertical boundary,
+each of its $|\Sigma|+1$ sequences telescopes over disjoint row
+intervals, with the same bound. Each interface is counted at most
+twice. The sum is therefore at most
+\[
+  2M\big((a'/k+1)+(|\Sigma|+1)(s'/k+1)\big)
+       =O_\Sigma(a's'/k),
+\]
+since $M\le 3\min(a',s')$. Every rejected square has a boundary
+sequence of span greater than $T_k$. Thus the number of rejections at scale $k$ is
+\[
+  O_\Sigma\!\left(\frac{a's'}{k T_k}\right)
+     = O_\Sigma\!\left(\frac{a's' k}{B^3}\right).
+\]
+Every visited square is a root or one of four children of a rejection.
+There are $a's'/B^2$ roots and $\sum_{k=B,B/2,\ldots,1}k<2B$.
+The claimed bound follows.
+\end{proof}
+
+\paragraph{Space and time.}
+Keep one horizontal frontier of total length $s'$ and one current
+left interface of length $O_\Sigma(B)$. Each length-$k$ sequence
+tree has at most $2k-1$ nodes. Inside one root the depth-first
+stack retains $O_\Sigma(k)$ words at each geometrically decreasing
+scale, including pending children, for a total of $O_\Sigma(B)$.
+Recycle nodes on consumption. Discarding the last right edge of
+each slab costs $O_\Sigma(B)$ per slab, or $O_\Sigma(a')$ in total.
+Recycle the bottom edges as they are decoded. To keep local space $O(a+s+1)$
+when both lengths are tiny, the $O_\Sigma(B)$ allowance can be
+reserved once in the shared workspace. Equivalently, the workspace
+for one call is $O_\Sigma(a+s+B)$.
+
+The initialization and decoding bound for a nontrivial rectangle
+is $O(a+s+B)$. For $a,s<B$ one can avoid even this additive $B$:
+use row packing with the same global $B$, costing $O(a+s+1)$
+including its optional records. Otherwise $B\le a+s$ and
+Lemma~\ref{lem:charge} gives time $O(a+s+1+as/B^2)$.
+The optional records use at most that many words. Ordinary profile
+calls retain no records.

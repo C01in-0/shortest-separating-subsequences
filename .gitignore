@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/manuscript.pdf
+code/sample_blocks
+code/sample_blocks.exe
+/profile
+/profile.exe
+/*-replay.csv
+/group-*.csv

@@ -1,0 +1,180 @@
+\section{Rational certificates for the threshold and window variance}
+\label{cert:section}
+Here we cross-check the closed forms in
+Proposition~\ref{prop:bridge-law} by enumerating short bridge
+languages and bounding the omitted tail. The programs are in
+\texttt{code/} and the recorded output in \texttt{data/}.
+
+For a bridge with \(K=k\) short arches, work in physical left-to-right
+order. Reversing a fixed bridge language preserves its hitting-time
+law in a fair source. Fix the incoming reset bit to zero by symmetry.
+Let \(F_k\) be the mean earliest time to complete the \(k\) short
+outputs, averaging over their independent fair labels and the source.
+\(F_0=0\). The compulsory last bit may follow either final state.
+The first occurrence of that bit strictly after earliest short
+completion is therefore the earliest possible finish of the bridge.
+Conditional on the labels, the source suffix from that stopping time
+is fresh, so the additional waiting time has mean two. It follows that
+\[
+   \E[W\mid K=k]=F_k+2,\qquad
+   S_s=\sum_{k=0}^{s}2^{-k-1}(F_k+2).
+\]
+
+For $k=1$, keep the incoming bit at zero. If the single short-arch
+label is zero, the next output must be zero and costs two source bits
+on average. If the label is one, either output is legal, so the next
+source bit always works. Thus $F_1=(2+1)/2=3/2$. Waiting for the
+compulsory final bit brings the mean to $7/2$, compared with four
+for a preselected two-letter word.
+
+\paragraph{Exact finite part.}
+For a fixed list of labels \(a_1,\ldots,a_k\), let \(Q_c\) be the set
+of attainable prefix lengths ending in bit \(c\) after the source
+prefix read so far. Start from \(Q_0=\{0\}, Q_1=\varnothing\), with
+the length-zero state carrying the incoming bit. On reading \(c\),
+retain all states and add \(i+1\) to \(Q_c\) for each old \(i<k\)
+such that \(i\in Q_c\), or \(i\in Q_0\cup Q_1\) and \(a_{i+1}=c\).
+Stop when either set contains \(k\).
+For the pair \(Q=(Q_0,Q_1)\), denote its updated state on bit \(c\)
+by \(Q^{(c)}\). The remaining mean \(u(Q)\) is zero at termination
+and otherwise solves
+\[
+  2u(Q)=2+u(Q^{(0)})+u(Q^{(1)}).
+\]
+At a nonterminal state one can always repeat the last bit at the
+largest attainable prefix length. Thus at least one transition strictly
+increases a set. The others are strict increases or self-loops.
+Moving the self-loops to the left gives a finite recursion in exact
+rational arithmetic. Averaging its initial value over the \(2^k\)
+label lists gives \(F_k\).
+
+\paragraph{Bounding all unenumerated bridges.}
+Conditional on \(K\ge s+1\), let \(J=K-s\).
+Then \(\Pr(J=j\mid K\ge s+1)=2^{-j}\) for \(j\ge1\), so \(\E J=2\)
+under this conditioning. For each \(J=j\) the first \(s\) labels
+still have their original law. Every match of the \(s+j\) short
+outputs must read at least \(j\) source bits beyond the earliest
+possible completion of the first \(s\). Its mean short completion time
+is consequently at least \(F_s+j\).
+
+For an upper bound, stop at that earliest completion and select any
+attainable last bit by a fixed tie rule using only these \(s\) labels
+and the source already read. At each later short arch, its label is
+a fresh fair bit independent of the last chosen bit. If the two agree,
+wait for the same bit (mean cost two). If they differ, either bit is
+legal and the next source bit is used (cost one). Updating the last bit
+after each choice gives mean extra cost \(3j/2\). This constructs
+one legal completion from the selected state, so also bounds the optimal
+completion time. Adding the compulsory bit and then averaging over \(J\)
+gives
+\[
+ F_s+4\ \le\ \E[W\mid K\ge s+1]\ \le\ F_s+5 .
+\]
+Since \(\Pr(K\ge s+1)=2^{-s-1}\) and \(\rho=\E W/6\), we obtain
+\begin{equation}
+ \frac{S_s+2^{-s-1}(F_s+4)}{6}
+ \ \le\ \rho\ \le\
+ \frac{S_s+2^{-s-1}(F_s+5)}{6}.
+ \label{cert:tail}
+\end{equation}
+
+\paragraph{Reproduction.}
+Run \texttt{python bridge\_certificate.py 14} in the directory
+containing the accompanying script, using Python~3 and its standard
+library. It enumerates $2^{15}-1=32767$ label lists through length
+14 and applies \eqref{cert:tail}. The interval width at cutoff $s$ is
+$2^{-s-1}/6$. The first checkpoints $(F_k,S_k)$ are
+$(0,1)$, $(3/2,15/8)$ and $(23/8,159/64)$ for $k=0,1,2$.
+The archive includes the full transcript in \texttt{threshold-output.txt}.
+The last row gives
+\[
+ F_{14}=\frac{2536305336605}{137438953472},\qquad
+ S_{14}=\frac{15411077480494821}{4503599627370496}.
+\]
+The resulting interval is
+\[
+  \frac{7707081770822657}{13510798882111488}
+   \ \le\ \rho\ \le\
+  \frac{2569050163433131}{4503599627370496}.
+\]
+Its width is \(1/196608\). Both endpoints round to \(0.57044\) to
+five decimal places.
+
+\subsection*{Variance of the Gaussian window}
+For the hitting time in Theorem~\ref{thm:threshold},
+$6\sigma^2=\E(W-\rho L)^2$ because $\E W=\rho\,\E L$.
+The same bridge states give the second moments needed here.
+For a fixed list of short-arch labels, let $U_Q$ be the remaining
+time to finish the short outputs from state $Q$. Write
+$u(Q)=\E U_Q$ and $v(Q)=\E U_Q^2$. Both vanish at absorption.
+Let $I(Q)=\{i\in\{0,1\}:Q^{(i)}\ne Q\}$ and $n_Q=|I(Q)|$.
+At a nonterminal state, squaring the one-step identity $U_Q=1+U_{Q^{(i)}}$ with a fresh
+continuation, then moving self-loops to the left, gives
+\[
+ n_Q u(Q)=2+\sum_{i\in I(Q)}u(Q^{(i)}),\qquad
+ n_Q v(Q)=4u(Q)-2+\sum_{i\in I(Q)}v(Q^{(i)}).
+\]
+Here the second equality uses $\sum_i u(Q^{(i)})=2u(Q)-2$.
+At the initial state $Q_*=(\{0\},\varnothing)$, average
+$u(Q_*),v(Q_*)$ over the $2^k$ label lists to obtain $F_k,V_k$.
+The compulsory last bit costs an independent geometric wait on
+$\{1,2,\ldots\}$ with first two moments $2,6$. Hence, given $K=k$,
+the first two moments of $W$ are $a_k=F_k+2$ and
+$b_k=V_k+4F_k+6$. For example, $b_0=6$ and $b_1=31/2$.
+
+Conditional on $K=k$, the repeat count of the long arch is independent
+of its label, the short labels and the source. Consequently $L$ and $W$
+are conditionally independent even though their unconditional costs
+share $K$. By Section~\ref{sec:bridges}, $L$ then has mean
+$\ell_k=2k+4$ and variance $2$. Put $p_k=2^{-k-1}$ and accumulate
+\[
+ A_s=\sum_{k=0}^s p_k b_k,\qquad
+ B_s=\sum_{k=0}^s p_k\,a_k\ell_k,\qquad
+ C_s=\sum_{k=0}^s p_k(\ell_k^2+2).
+\]
+These are the contributions of $K\le s$ to $\E W^2$, $\E(WL)$ and
+$\E L^2$, respectively.
+
+To bound the omitted part, fix a legal word of length $k+1$ in the
+bridge language before reading the source. Its waiting time dominates
+$W$ and is a sum of $k+1$ independent geometric waits. Thus
+$\E(W^2\mid K=k)\le 4(k+1)^2+2(k+1)$.
+The omitted event has probability $\Pr(K>s)=2^{-s-1}$. Since
+$\Pr(K=s+j\mid K>s)=2^{-j}$ for $j=1,2,\ldots$, the conditional mean
+of $K$ is $s+2$ and its conditional variance is $2$. Using $0\le(W-\rho L)^2\le W^2+\rho^2L^2$
+and the threshold endpoints $r_-\le\rho\le r_+$ in \eqref{cert:tail},
+the omitted contribution to $6\sigma^2$ is at most
+\[
+ H_s=2^{-s-1}\bigl[4((s+3)^2+2)+2(s+3)
+                      +r_+^2((2s+8)^2+10)\bigr].
+\]
+Since $B_s,C_s\ge0$, the full variance satisfies
+\[
+ \frac{A_s-2r_+B_s+r_-^2C_s}{6}
+ \ \le\ \sigma^2\ \le\
+ \frac{A_s-2r_-B_s+r_+^2C_s+H_s}{6}.
+\]
+With $s=14$, running \texttt{python variance\_certificate.py 14}
+gives the outward-rounded enclosure
+\[
+                     0.6221\ \le\ \sigma^2\ \le\ 0.6305 .
+\]
+The full rational endpoints and the weighted sums are recorded in
+\texttt{variance-output.txt}.
+
+Figure~\ref{fig:window-hits} plots the hit event of
+Theorem~\ref{thm:threshold}. For its two target sizes, replacing the
+display constants $\rho_0,\sigma_0$ by the exact $\rho,\sigma$ changes
+the Gaussian reference probability by less than $0.001$.
+Indeed, the threshold half-width is $1/393216$ and
+$0.7887<\sigma<0.7941$. Writing $\phi=\Phi'$ and using
+$\sup_u\phi(u)=1/\sqrt{2\pi}$ and
+$\sup_u|u|\phi(u)=1/\sqrt{2\pi e}$, the shift in the center and the
+change in log scale contribute at most
+\[
+ \frac{\sqrt N\,|\rho-\rho_0|}{\sigma\sqrt{2\pi}}
+    +\frac{|\log(\sigma/\sigma_0)|}{\sqrt{2\pi e}}
+ <0.001 .
+\]
+The bars measure sampling uncertainty at each source length.
+\input{window-figure}

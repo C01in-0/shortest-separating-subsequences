@@ -1,0 +1,80 @@
+\section{Recovering the source positions}\label{sec:trace}
+Both solvers return a full final profile. Put $S=B$ for row packing
+or $S=B^2$ for square tiles. Their local time bounds are
+$O(a+s+1+as/S)$, apart from the one shared table construction.
+Each solver can also record the keys for its solved pieces in
+topological order. A piece is an input row segment or a terminal
+square. A record gives the rectangle and supports a constant-time
+skip-or-take query for any of its cells, using the local coordinates
+as additional table indices. Internal splits of squares have no records.
+
+\begin{lemma}[Cut identity]\label{lem:cut}
+For any decomposition $X=LR$ and $|Y|=s$, define
+\[
+ P_j=\begin{cases}0&j=0,\\d(L,Y[1..j-1])&1\le j\le s+1,\end{cases}
+ \qquad
+ Q_j=\begin{cases}d(R,Y[j+1..s])&0\le j\le s,\\0&j=s+1.\end{cases}
+\]
+Then $d(X,Y)=\min_{0\le j\le s+1}(P_j+Q_j)$.
+\end{lemma}
+\begin{proof}
+Choose words attaining the two finite terms at a fixed cut, using
+the empty word for a zero term. At an interior cut the left word
+cannot finish before $j$, and the right word cannot start after $j$.
+Hence their concatenation is absent. At either exterior cut the
+other word is already absent from $Y$.
+
+Conversely split any separator at the source cut, writing it as $uv$.
+Let $j$ be the earliest end of $u$ in $Y$, taking $0$ for the empty
+word and $s+1$ for failure. Then $|u|\ge P_j$. For $j\le s$, $v$
+must be absent from $Y[j+1..s]$ since otherwise the two embeddings
+concatenate. Hence $|v|\ge Q_j$ in all cases. These two implications
+also cover containment.
+\end{proof}
+
+\paragraph{Large rectangles.}
+If $\min(a,s)>S$, split the source into halves differing by at most one.
+A forward profile on $L$ and a profile on reversed $R$ against reversed
+$Y$ give all terms, because reversal preserves the subsequence relation.
+Convert each profile's own sentinel to infinity before adding. Finite
+sums fit in a word. If all sums are infinite report containment.
+Otherwise choose a minimizing cut, release the profiles and recurse
+only for its positive terms. Append the positions from the left and
+then the right using the original source offsets. The excluded target
+position at an interior cut is essential. The lemma permits an arbitrary
+optimal answer in either recursive call.
+
+\paragraph{Thin rectangles.}
+When $\min(a,s)\le S$, store the optional records for one forward
+computation. Their total size is now $O(a+s+1)$. On a finite result
+start at $(a,s)$. Read records in reverse order, ignoring a record if
+it does not contain the current cell. While inside a record, follow
+the table decision. A skip decreases $i$ by one. A take records $i$
+and goes to $(i-1,p_{X_i}(j)-1)$. Find that occurrence by scanning
+the target backwards from $j$. The scanned portions are disjoint
+because after a take the next column precedes the matched position.
+A missing occurrence finishes the path at column $-1$. At column zero
+with $i>0$ select any single remaining source position, then finish.
+The empty source is contained, and an empty target with a nonempty
+source is handled directly. Reverse the collected positions within
+the leaf before appending them.
+
+The predecessor of a cell is in the same piece or in an earlier
+piece. For the squares this follows from the order of slabs, tiles
+and quadrants, since neither coordinate increases on a backward step.
+Thus no discarded record is needed again. Equation~\eqref{eq:row}
+preserves optimality throughout. At most $a$ steps and $s$ target
+inspections are added to a single pass through the records.
+
+\paragraph{Total cost.}
+At an internal node $a,s>S$, so the local time is $O(as/S)$.
+The children have source lengths at most $\lceil a/2\rceil$
+and their target lengths sum to at most $s$. For $a\ge2$ their areas
+sum to at most $2as/3$. Internal work therefore sums to $O(mN/S)$.
+Leaf source intervals are disjoint, as are leaf target intervals.
+The sum of all leaf costs is $O(n)$, including output, because
+there are at most $m$ nonempty source leaves. Process children in
+depth-first order, retaining only indices while they run. The live
+storage consists of the shared tables, one linear workspace, the
+recursion stack and the output. This proves both time and space
+claims of Proposition~\ref{prop:packed}.

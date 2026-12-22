@@ -1,0 +1,246 @@
+\subsection{An exact finite-length law and a uniform normal approximation}
+\label{sec:finite-law}
+Write $P(x,y)=\E[x^W y^L]$ as in~\eqref{eq:bridge-pgf}. For the
+finite target we keep the two possible initial lags. This accounts
+for both endpoints without a truncation error.
+
+\begin{proposition}\label{prop:finite-law}
+With $T_0=1$ for the empty target and the functions $\Psi_d$ of
+Proposition~\ref{prop:bridge-law}, for $0<x\le1$ and $0<y<1$,
+\begin{equation}\label{eq:finite-law}
+ \sum_{N\ge0}y^N\E[x^{T_N}]
+ =\frac{A(x,y)}{1-P(x,y)},\qquad
+ A(x,y)=2x\Psi_1+\frac{2y}{2-y}\frac{x}{2-x}\,2\Psi_\infty .
+\end{equation}
+Writing $S=\sqrt{4-x^2y^2}$ and $D=4-2x-xy^2+xy^2(x-1)/S$,
+one may use $\Psi_\infty=(2-x)/D$ and $\Psi_1=(1-2(x-1)/S)/D$
+from the recurrence above. With $z=(m-\rho N)/(\sigma\sqrt N)$ and
+$w=z+1/(2\sigma\sqrt N)$, put
+\[
+ \mu=\frac{14-6/\sqrt3}{9},\qquad
+ \kappa=\frac{2443-1383/\sqrt3}{972},\qquad
+ a=\mu/\sigma,\qquad b=\kappa/(6\sigma^3).
+\]
+Then $\E T_N=\rho N+\mu+o(1)$, $\Var T_N=\sigma^2 N+O(1)$,
+and uniformly in integers $m\ge0$,
+\begin{align}
+ \Pr(T_N=m)&=\frac{\phi(z)}{\sigma\sqrt N}
+ \left(1+\frac{az+b(z^3-3z)}{\sqrt N}\right)
+ +O(N^{-3/2}),\label{eq:local}\\
+ \Pr(A_{m,N})&=\Phi(w)+\frac{\phi(w)}{\sqrt N}
+ \left(b(1-w^2)-a\right)+O(N^{-1}).\label{eq:cdf}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+By reversal of the fair source we can compute the law of $T_N$ by
+matching in physical left-to-right order. Give each target letter
+weight $y/2$. Each target has a unique decomposition into its
+monochromatic or empty prefix $R$, a run of zero or more short arches,
+and zero or more groups consisting of a long arch followed by a run of
+short arches. Conversely every such concatenation has this decomposition
+when read from the right.
+
+A run of $k$ short arches has total target weight $(y^2/2)^k$,
+with uniform independent labels. Summing over $k\ge0$ and including
+the source waits gives $2\Psi_d$ from initial lag $d$, since the
+factor $1/2$ for stopping in $\Psi_d$ is no longer needed. If $R$
+is empty, the first output can be either bit. Keep both empty
+prefix states, one for each possible first bit. The first source
+bit attains length one, and the opposite bit can still start from
+length zero. This gives weight $x$ and lag one. If $R$ is nonempty,
+its total weight is $2\sum_{j\ge1}(y/2)^j=2y/(2-y)$.
+The first output is forced, giving weight $x/(2-x)$ and infinite
+lag. These two cases give $A(x,y)$.
+
+Each long arch has total weight $2\sum_{j\ge3}(y/2)^j=y^3/[2(2-y)]$.
+It forces its output after either preceding bit. Hence the earliest
+completion of the preceding run suffices, and the unread source is
+fresh. The forced wait contributes $x/(2-x)$ and resets the lag to
+infinity. Including the following short run gives group weight
+$y^3 x\Psi_\infty/[(2-y)(2-x)]=P(x,y)$. Summing over the number of
+groups proves~\eqref{eq:finite-law}.
+
+\paragraph{The dominant pole.}
+The functions $A(e^t,y)$ and $P(e^t,y)$ are analytic for complex
+$t$ near zero and $|y|\le R_0$ for some $R_0>1$. Indeed, conditional
+on $k$ short arches, their source wait is bounded by the wait for
+one prescribed continuation of length $k$, so the short-run series
+converges absolutely when $|y|^2 e^{|t|}/[2(2-e^{|t|})]<1$.
+At $t=0$,
+\[
+ 1-P(1,y)=\frac{2(1-y)(2+y)}{(2-y)(2-y^2)} .
+\]
+Choose $1<R_0<\sqrt2$ sufficiently close to one. The only zero in
+this disk is simple at $y=1$. For all sufficiently small $|t|$ the
+implicit function theorem and Rouch\'e's theorem give exactly one
+zero $r(t)$ there, analytic with $r(0)=1$. Subtracting its pole and
+using Cauchy's coefficient formula on $|y|=R_0$ gives uniformly
+\[
+ \E e^{tT_N}=C(t)e^{N\lambda(t)}+O(R_0^{-N}),\quad
+ C(t)=\frac{A(e^t,r(t))}{r(t)\partial_y P(e^t,r(t))},\qquad
+ \lambda(t)=-\log r(t).
+\]
+Here $C(0)=1$ and $\lambda(0)=0$. Differentiating
+$\E\exp(tW-\lambda(t)L)=1$ gives $\lambda'(0)=\rho$ and
+$\lambda''(0)=\E(W-\rho L)^2/\E L=\sigma^2$. The analytic error
+vanishes at zero, so on a smaller disk it is $O(|t|R_0^{-N})$ and
+its first two derivatives at zero are $O(R_0^{-N})$ by Cauchy's
+estimates. Taking the first two logarithmic derivatives proves the
+moment claims.
+
+
+For the correction terms differentiate at zero once more:
+\[
+ \lambda^{(3)}(0)=
+ \frac{\E[(W-\rho L)^3]-3\sigma^2\E[L(W-\rho L)]}{\E L}=\kappa,
+ \qquad C'(0)=\mu .
+\]
+For example, with $x=e^t$, $y=r(t)$ the identity
+$P(x,y)=1$ simplifies the two factors in $C(t)$ as follows.
+\[
+ A(x,y)=\frac{2}{y^3}\left(2+y-\frac{2(2-y)(x-1)}{S}\right),
+ \quad
+ yP_y=1+\frac y{2-y}+\frac4y-
+ \frac{(2-y)(x-1)}{y}\left(\frac2S+\frac{x^2y^2}{S^3}\right).
+\]
+Thus $C'(0)$ follows by substituting $y=1-\rho t+O(t^2)$
+in $A/(yP_y)$. Equating the cubic coefficients in
+$P(e^t,\exp(-\rho t-\sigma^2t^2/2-\kappa t^3/6))=1+O(t^4)$
+gives the stated $\kappa$.
+
+\paragraph{A uniform expansion.}
+Let $\varphi_N$ be the characteristic function of
+$(T_N-\rho N)/(\sigma\sqrt N)$. At $t=iu/(\sigma\sqrt N)$
+the exponent $N(\lambda(t)-\rho t)$ equals
+$-u^2/2+b(iu)^3/\sqrt N+O(u^4/N)$.
+For $|u|\le c\sqrt N$ with $c>0$ small enough,
+\[
+ \varphi_N(u)=e^{-u^2/2}\left[1+
+ \frac{a(iu)+b(iu)^3}{\sqrt N}\right]+E_N(u),
+\]
+\[
+ |E_N(u)|\le \frac{C_1}{N}(u^2+u^4+u^6)e^{-u^2/4}
+             +C_1|u|R_0^{-N}/\sqrt N.
+\]
+Indeed the real part of the exponent is at most $-u^2/4$.
+Integrate the derivative of the exponential along the segment
+removing the fourth-order remainder, then expand the purely imaginary
+cubic term to first order with quadratic error. Multiplying by
+$C(t)=1+\mu t+O(|t|^2)$ gives the bound.
+
+For $\delta\le |v|\le\pi$ and $|y|\le1$ we have $|P(e^{iv},y)|<1$
+for any $\delta>0$. At $|y|=1$ equality in the triangle inequality
+would require a common phase on the support of $(W,L)$. Already
+$K=0$ gives positive mass to $(1,3)$ and $(2,3)$, which would force
+$e^{iv}=1$. For $|y|<1$ use $L>0$. The absolute convergence argument
+above applies uniformly for $|x|=1$, so compactness gives a disk
+$|y|\le R_1$ with $R_1>1$ on which the denominator stays nonzero
+over this frequency range. Cauchy's bound gives
+$\sup_{\delta\le |v|\le\pi}|\E e^{ivT_N}|=O(R_1^{-N})$.
+
+For integer $m$, Fourier inversion gives
+\[
+ \Pr(T_N=m)=\frac{1}{2\pi\sigma\sqrt N}
+ \int_{-\pi\sigma\sqrt N}^{\pi\sigma\sqrt N}
+       e^{-iuz}\varphi_N(u)\,du,\qquad z=\frac{m-\rho N}{\sigma\sqrt N}.
+\]
+The integral of $|E_N(u)|$ on $|u|\le c\sqrt N$ is $O(1/N)$.
+Outside this interval use the high-frequency bound with $\delta=c/\sigma$.
+We may therefore integrate the Gaussian and its polynomial correction
+over the whole real line with error $O(N^{-3/2})$ after scaling.
+The factors $iu$ and $(iu)^3$ give $-\phi'(z)$ and $-\phi^{(3)}(z)$,
+respectively, which proves~\eqref{eq:local}.
+
+For the cumulative probability we use the integer lattice directly.
+With $\xi_N(v)=\E e^{ivT_N}$,
+\[
+ \Pr(T_N\le m)=\frac12-\frac1{2\pi}\int_{-\pi}^{\pi}
+ \frac{\operatorname{Im}(e^{-i(m+1/2)v}\xi_N(v))}
+ {2\sin(v/2)}\,dv .
+\]
+For a fixed integer value of $T_N$ the integrand is a signed
+Dirichlet kernel divided by two. Its integral is $\pi$ above $m$
+and $-\pi$ otherwise. The finite first moment permits averaging.
+Set $v=u/(\sigma\sqrt N)$. In the central range the kernel factor
+$dv/(2\sin(v/2))$ is $(1/u+O(|u|/N))\,du$ and the numerator is
+$\operatorname{Im}(e^{-iwu}\varphi_N(u))$. Both the kernel error
+and the integral of $|E_N(u)/u|$ are $O(1/N)$. Beyond this range
+the contribution is exponentially small. The Gaussian term gives
+$\Phi(w)$ by differentiation in $w$ and its value at zero.
+The two polynomial terms give $-a\phi(w)$ and $-b\phi''(w)$,
+respectively, times $N^{-1/2}$. This proves~\eqref{eq:cdf} and hence
+Theorem~\ref{thm:threshold}, since $w-z=O(N^{-1/2})$ and the
+Gaussian times any fixed polynomial is bounded.
+\end{proof}
+
+\paragraph{Sharp error on the integer grid.}
+Expanding $w$ about $z$ in~\eqref{eq:cdf} gives
+\[
+ \Pr(A_{m,N})-\Phi(z)
+ =-\frac{\phi(z)}{\sqrt N}(a_0+b z^2)+O(N^{-1}),
+ \qquad a_0=a-\frac{1}{2\sigma}-b .
+\]
+The remainder is uniform since the derivatives of the Gaussian
+times any fixed polynomial are bounded. Here $0<a_0<2b$.
+The maximum of $\phi(z)(a_0+bz^2)$ occurs at
+$z=\pm\sqrt{2-a_0/b}$. Taking the nearest integer source length
+to either maximizer gives
+\[
+ \sup_{m\in\mathbb Z_{\ge0}}|\Pr(A_{m,N})-\Phi(z)|
+ =\frac{2b\phi(\sqrt{2-a_0/b})}{\sqrt N}+O(N^{-1}).
+\]
+The leading coefficient is $0.21435\ldots$.
+Table~\ref{tab:finite} uses the half-step form~\eqref{eq:cdf}
+for the corrected column.
+
+\subsection{Exact counting without sampling}\label{sec:stencil}
+Let $H_{m,N}=2^{m+N}\Pr(A_{m,N})$. Substitute $x=2u$, $y=2v$
+in~\eqref{eq:finite-law} and divide by $1-2u$ to include all
+source extensions. For a compact expression put
+\[
+ \begin{aligned}
+ P_0&=(1-u)(1-v)-2uv^2,& P_1&=uv^2(1-v)(2u-1),\\
+ Q_0&=u(1+v),& Q_1&=-u(1-v)(2u-1),\qquad J=1-4u^2v^2.
+ \end{aligned}
+\]
+Rationalizing the resulting denominator gives
+\[
+ (1-2u)(JP_0^2-P_1^2)\sum_{m,N\ge0}H_{m,N}u^m v^N
+ =JP_0Q_0-P_1Q_1+(P_0Q_1-P_1Q_0)\sqrt J .
+\]
+The polynomial on the left has constant term one and fixed degree.
+The right side uses a fixed number of shifts of
+$\sqrt J=1-2\sum_{j\ge1}\mathrm{Cat}_{j-1}(uv)^{2j}$, where
+$\mathrm{Cat}_j=\binom{2j}j/(j+1)$.
+Thus each coefficient follows from a constant number of earlier
+entries. Generating the Catalan numbers by their consecutive ratio with exact division
+and scanning along the longer dimension gives $H_{m,N}$ in
+$O((m+1)(N+1))$ integer arithmetic operations with
+$O(1+\min(m,N))$ integers of $O(m+N+1)$ bits.
+This counts pairs of words. It is a different cost model from
+the word-RAM search for a single pair.
+
+Direct enumeration of $1{,}046{,}529$ ordered pairs for $0\le m,N\le9$
+agrees with all 100 coefficients. Table~\ref{tab:finite} compares
+the two approximations with exact counts for larger targets. For
+$N=1024$, the largest error in the hit probability drops from
+$0.00692$ to $0.000282$.
+\begin{table}[htbp]\centering\small
+\caption{Maximum absolute error over $0\le m\le N$.
+The basic columns use $\Phi(z)$ and $\phi(z)/(\sigma\sqrt N)$.
+The corrected columns use~\eqref{eq:cdf} and~\eqref{eq:local}.
+The program \texttt{code/hit\_counts.py} evaluates the approximations
+in floating point and the word counts with integers.}
+\label{tab:finite}
+\begin{tabular}{r|rr|rr}
+&\multicolumn{2}{c|}{Hit probability}&\multicolumn{2}{c}{First-hit probability}\\
+$N$ & Basic & Corrected & Basic & Corrected\\ \hline
+32   & .045053 & .010801 & .012695 & .005216\\
+64   & .030434 & .005045 & .005870 & .001728\\
+128  & .020779 & .002428 & .002732 & .000569\\
+256  & .014305 & .001173 & .001295 & .000190\\
+512  & .009919 & .000573 & .000623 & .000065\\
+1024 & .006919 & .000282 & .000304 & .000022
+\end{tabular}
+\end{table}

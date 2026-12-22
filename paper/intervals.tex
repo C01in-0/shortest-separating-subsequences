@@ -1,0 +1,361 @@
+\subsection{Pruning by a prefix and a suffix}\label{sec:interval}
+For a fixed alphabet, the second search prunes states by looking
+both ways from a cut in the source.
+
+Let $F_i$ be the greedy endpoint of $v_1\cdots v_i$ in $u$, with
+$F_0=0$ and $F_i=N+1$ on failure. Let $B_i$ be the latest starting
+position of an embedding of $v_{i+1}\cdots v_m$, with $B_m=N+1$
+and $B_i=0$ if there is no embedding. Define
+\[
+ I_i=\{j: B_i\le j\le\min(N,F_i)\},\qquad
+ \mathcal A=\sum_{i=0}^{m-1}|I_i|.
+\]
+Thus $I_m$ is empty. Two greedy scans, one in each direction,
+give all intervals and their total area before the search.
+
+\begin{theorem}[Interval search]\label{thm:interval}
+For any source and target, containment or a shortest separator
+with its source positions can be reported in $O(m+N+1)$ space and
+$\Theta(m+N+1+\mathcal A)$ time by scanning all the intervals.
+\end{theorem}
+
+\begin{proof}
+At row $i$ we have processed the first $i$ source letters. Skipping
+$v_{i+1}$ preserves the target state and costs zero. Selecting it
+moves from $j$ to $\mathrm{next}(j,v_{i+1})$ at cost one.
+Failure $N+1$ admits only skips. The minimum cost from $(0,0)$ to
+$(m,N+1)$ is $d(v,u)$.
+
+Before failure, every path to $(m,N+1)$ stays in $I_i$ at row $i$.
+Indeed, the greedy endpoint of a subsequence of the prefix is at
+most $F_i$. If the full prefix fits, restrict its greedy embedding
+to the selected letters. If it fails, $F_i=N+1$ is already an upper
+bound. For $j<B_i$ the whole remaining suffix fits strictly after $j$,
+so every continuation fits. For $B_i\le j\le N$ taking the suffix
+leads to failure. Some such states may be unreachable from the start.
+If $v\preceq u$ then $F_i<B_i$ throughout. Otherwise $I_0=\{0\}$,
+and the path taking the whole source up to failure survives.
+
+Build the successor table in $O(q(N+1))$ time and space.
+Return containment immediately if all intervals are empty.
+Use two rows of minimum costs, initializing only state $0$ to zero.
+Relax both choices into the next interval or failure, discarding other
+destinations. Store failure separately in each row. Offsetting array
+indices by the left endpoint avoids clearing a full row. The initial
+scans read both inputs, and the dynamic program visits exactly $\mathcal A$
+nonfailure entries.
+
+\smallskip\noindent\textit{Choosing checkpoints.}
+Set $b=1+\lfloor\mathcal A/(m+N+1)\rfloor$.
+In one pass, sum $|I_i|$ over each residue class of $i$ modulo $b$.
+A cyclic counter gives these residues in constant time per row.
+Save a class with smallest sum, at most $\mathcal A/b$ by averaging.
+Add rows $0$ and $m$, so consecutive checkpoints are at most $b$ steps apart.
+Label each finite entry at a checkpoint by its state, including failure
+if reached. Each relaxation copies the minimizing predecessor's label,
+breaking ties arbitrarily. Save incoming labels at the next checkpoint
+before resetting them. Each points back one checkpoint along a shortest
+path to its entry. Tracing back from $(m,N+1)$ gives compatible endpoints
+for all blocks. Row $0$ adds at most one
+ordinary label. Allowing one failure label per checkpoint, even for
+an empty interval, gives at most $\mathcal A/b+1+(m+1)$ saved labels.
+This is linear since $\mathcal A/b\le m+N+1$.
+
+\smallskip\noindent\textit{Filling the gaps.}
+Consider a block of $r$ steps with checkpoint states $x\le y$.
+If $x=y$ all moves are skips, since selecting a letter strictly
+increases the state. Otherwise, recompute a cheapest path between
+these endpoints in the rectangle of columns $[x,y]$, retaining the
+original successors and dropping moves past $y$. Monotonicity keeps
+the original path inside the rectangle. Any cheaper path there could
+replace the block in the full graph and improve the global optimum.
+Thus recomputation need not enforce the row intervals again.
+
+For $x<y$ and $r=1$ output the sole source position. If $r>1$,
+run the two-row recurrence, tagging paths at the middle row with their
+current state. The final tag gives a split for two recursive calls
+as in Hirschberg's method~\cite{hirschberg}. Release the rows before
+recursing. Put $D=y-x>0$. At depth $t$, the positive state differences
+sum to at most $D$ because each split partitions its parent's advance.
+A difference $D'>0$ uses at most $2D'$ columns. The work over all
+levels is therefore $O(D\sum_{t=0}^{\lceil\log_2 r\rceil}\lceil r/2^t\rceil)
+=O(rD)$. Each split has at most two children that return
+immediately, each at cost $O(1)$. A whole block with $x=y$ also
+costs $O(1)$. Across blocks the differences
+telescope to $N+1$ and $r\le b$, so recovery takes
+$O(m+b(N+1))=O(m+N+1+\mathcal A)$ time. The rows, stack and output
+use linear space.
+\end{proof}
+
+\input{packing}
+\input{rows}
+\input{tiles}
+\input{trace}
+
+\section{Choosing a search}\label{sec:adaptive}
+For the two length-$r$ examples in the introduction take $r\ge3$.
+With $v=0^r$ and $u=0^{r-1}1$, the area is $r$ and the layer
+search visits $(r+1)(r-1)$ entries. For $u=1^r$ the area is
+$1+(r-1)(r+1)=r^2$, yet the first layer suffices.
+
+\begin{proof}[Proof of the per-input bound in Theorem~\ref{thm:adaptive}]
+Read both inputs, compute $\mathcal A$ and report containment
+if it is zero. Otherwise take $H=\min\{\mathcal A,U\}$ and allow
+$\lfloor H/(N+1)\rfloor$ complete layer passes. If any permitted
+pass succeeds, including the last one, reconstruct immediately.
+If none succeeds, including when zero passes are allowed, run
+interval search for $\mathcal A\le U$ and square tabulation otherwise.
+The rule uses no distributional parameters.
+
+On success the scans inspect exactly $\mathcal L$ entries. On
+exhaustion the completed passes alone cost between $H-N$ and $H$
+state visits, and the fallback costs $O(n+H)$ by
+Theorem~\ref{thm:interval} or Proposition~\ref{prop:packed}.
+The initial scans absorb the lost partial pass in the lower bound.
+Only the successful search reconstructs the witness.
+This proves the claim, including for $U=\infty$.
+\end{proof}
+
+\paragraph{Two-search baseline.}
+For comparison let $U=\infty$ and count only initial state visits.
+Write $\mathcal C$ for this count, including any discarded passes.
+On containment all three counts vanish. Otherwise
+\begin{equation}\label{eq:visits}
+ \mathcal C=\begin{cases}
+ \mathcal L,& \mathcal L\le\mathcal A,\\
+ \mathcal A+(N+1)\lfloor\mathcal A/(N+1)\rfloor,& \mathcal L>\mathcal A.
+ \end{cases}
+\end{equation}
+Thus $\min\{\mathcal A,\mathcal L\}\le\mathcal C\le2\min\{\mathcal A,\mathcal L\}$.
+
+\section{Expected running time}\label{sec:average}
+The two random counts depend on the same input. Their means bound the
+expected minimum from above. For the lower bound we show that one
+count is typically large, with a different count on each side of
+a fixed length ratio.
+
+\subsection{Counting interval entries by column}\label{sec:fixed-source}
+Let $\Phi$ and $\phi$ denote the standard normal distribution function
+and density. Only the target needs to be random here.
+
+\begin{theorem}[Mean interval area]\label{thm:area}
+Fix any source of length $m$ over $q\ge2$ letters. Let the target consist of
+$N\ge1$ independent uniform letters. Write $p=1/q$ and
+$Z_k\sim\operatorname{Bin}(k,p)$. Then
+\[
+ \Pr\{d<\infty\}=\Pr\{Z_N<m\},\qquad
+ \E\mathcal A=\E(m-Z_N)_++N\E(m-1-Z_{N-1})_+ .
+\]
+For $m=\lfloor Np+s\sqrt N\rfloor$, fixed $s\in\mathbb R$ and
+$\tau=\sqrt{p(1-p)}$,
+\[
+ \Pr\{d<\infty\}\to\Phi(s/\tau),\qquad
+ \frac{\E\mathcal A}{N^{3/2}}\to s\Phi(s/\tau)+\tau\phi(s/\tau).
+\]
+\end{theorem}
+\begin{proof}
+Fix a column $1\le j\le N$. Membership $j\in I_i$ holds precisely when
+the prefix of length $i$ fails in positions $1,\ldots,j-1$ and
+the suffix of length $m-i$ fails in positions $j+1,\ldots,N$.
+For a fixed source the tests are independent because they use
+disjoint sets of independent target letters.
+Match the source greedily from the left against the first part of
+the target and from the right against the second. After exhausting the source keep requesting a
+fixed letter. Each request is determined by past trials of its scan,
+so it succeeds with conditional probability $p$. For $j\ge1$,
+let $L,R$ count hits scanning the first $j-1$ positions from the
+left and the last $N-j$ from the right. Their sum has law $Z_{N-1}$.
+The admissible indices satisfy $L<i<m-R$, giving $(m-1-L-R)_+$
+entries. For column zero, scan the entire target backwards.
+A suffix of length $m-i$ fails precisely when the extended scan
+makes fewer than $m-i$ hits. Thus the column contributes
+$(m-Z_N)_+$ entries in distribution, and is nonempty precisely
+on separation. This proves both identities.
+
+Couple $Z_N$ to $Z_{N-1}$ by one more trial. Then
+\begin{equation}\label{eq:area-sandwich}
+ W_N-N\le\E\mathcal A\le W_N+m,\qquad W_N=N\E(m-Z_N)_+ .
+\end{equation}
+Indeed, $(m-1-Z_{N-1})_+$ differs from $(m-Z_N)_+$ by either
+zero or minus one. In the stated window $(m-Z_N)/\sqrt N$
+converges in law to $s-\tau Z$ for a standard normal $Z$ and
+has bounded second moments. Uniform integrability gives the mean
+of the positive part in the limit, namely
+$\E(s-\tau Z)_+=s\Phi(s/\tau)+\tau\phi(s/\tau)$.
+\end{proof}
+
+At the binary midpoint $m=\lfloor N/2\rfloor$ this gives
+$\E\mathcal A\sim N^{3/2}/(2\sqrt{2\pi})$. The same column argument
+extends to random sets of allowed letters. Appendix~\ref{app:other}
+also treats unequal hit probabilities.
+
+\subsection{Counting full layers}\label{sec:countlayers}
+Hereafter $d=d_m=d(X_m,Y_N)$ for independent fair binary words.
+Section~\ref{sec:phase} defines the first-pass threshold $\rho$.
+We use~\eqref{eq:few-layers} and Proposition~\ref{prop:window} from
+Section~\ref{sec:edge} to bound the two tails of the pass count.
+
+\begin{theorem}[Full layer scans]\label{thm:scan}
+For independent fair binary words, let $g=\max\{0,\rho N-m\}$ and
+$p_{m,N}=\Pr\{\operatorname{Bin}(N,1/2)<m\}$.
+The implementation that reads the entire target, builds both successor
+tables on noncontainment and scans each layer in full has running time
+$T_{\rm scan}$ satisfying
+\[
+  \E T_{\rm scan}=\Theta\!\left(m+N+g^2p_{m,N}\right)
+\]
+uniformly for integers $m\ge0$ and $N\ge1$. The implied constants are absolute.
+\end{theorem}
+\begin{proof}
+Let $E_N=d_m-h(Y_N)$ on separation and $E_N=0$ on containment.
+On separation the first $\min\{m,N+1\}$ source letters already
+form a separator, so $0\le E_N\le N$.
+On containment $m\le N$ and the greedy test reads all $N$ target
+letters. Otherwise, building the tables costs $\Theta(m+N)$ and
+each of the $1+E_N$ passes visits all $N+1$ nonterminal states.
+Reconstruction fits in this bound by Theorem~\ref{thm:algorithm}. Thus
+\[
+ T_{\rm scan}=\Theta(m+N+\mathcal L)=\Theta(m+N+NE_N).
+\]
+
+\smallskip\noindent\textit{Upper bound.}
+Set $s=g^2/N$ and $p=p_{m,N}=\Pr(d_m<\infty)$. We have
+$\E E_N\le Np$. To obtain a second bound, couple all source prefixes
+on one stream and put $m'=\lfloor\rho N-g\rfloor
+=\min\{m,\lfloor\rho N\rfloor\}$. Then $d_m\le d_{m'}$, allowing
+infinity. For every $k\ge0$,
+$\{E_N>k\}\subseteq\{d_{m'}>h(Y_N)+k\}$.
+Apply Proposition~\ref{prop:window} at $x=-g/\sqrt N$.
+It gives $\Pr\{E_N>k\}\le C_1e^{-c_1k}$ whenever
+$k_0=\lceil A(1+s)\rceil\le k\le K=\lfloor\delta N\rfloor$.
+If $K<k_0$, then $E_N\le N<k_0/\delta$. Otherwise tail summation gives
+\[
+ \E E_N\le k_0+\sum_{k=k_0}^K C_1e^{-c_1k}+NC_1e^{-c_1K}
+ = k_0+O(1).
+\]
+When $m>N/2$, binomial symmetry gives $p\ge1/2$, hence
+$\E E_N=O(1+s)=O(1+sp)$. When $m\le N/2$,
+$s\ge(\rho-1/2)^2N$, so $Np=O(sp)$. This proves the upper bound.
+
+\smallskip\noindent\textit{Lower bound.}
+By \eqref{eq:few-layers} in Section~\ref{sec:quadratic-lower},
+$\Pr\{d_m\le h(Y_N)+a s\}\le C e^{-c s}$ for absolute
+$a,c,C>0$. Its proof uses the bridge decomposition and
+Lemma~\ref{lem:omissions}. Restricting to $d_m<\infty$ gives
+\[
+ \E E_N\ge a s\,\Pr\{h(Y_N)+a s<d_m<\infty\}
+       \ge a s p-a C s e^{-c s}.
+\]
+Since $s e^{-cs}$ is bounded, $g^2p=O(N+N\E E_N)$.
+The initial scan absorbs the additive $O(N)$ even when $p$ is small.
+\end{proof}
+
+\subsection{The expected minimum}
+For $N>1$ put $\Delta=(m-N/2)_+$. For $t\ge0$,
+\begin{equation}\label{eq:area-concentration}
+ \Pr\{|\mathcal A/N-\Delta|>m/N+1/2+t\}
+ \le 2\exp(-2t^2/(N-1)).
+\end{equation}
+Indeed the height $C_j$ of each positive-index column has the law
+of $(m-1-Z_{N-1})_+$. Its absolute deviation from $\Delta$ is bounded
+in distribution by $1/2+|Z_{N-1}-(N-1)/2|$. Column zero contributes
+at most $m$. Apply Jensen's inequality to the exponential of the
+average of $|C_j-\Delta|-1/2$ over the $N$ columns. Its moment
+generating function at $\theta>0$ is at most
+$2\exp((N-1)\theta^2/8)$ by the binomial moment bound. Optimizing
+in $\theta$ gives~\eqref{eq:area-concentration} without independence
+between columns.
+
+\begin{proof}[Proof of the expected bound in Theorem~\ref{thm:adaptive}]
+Set $J=\min\{\mathcal A,\mathcal L,U\}$. The upper bound follows
+from $\E\mathcal A\le W_N+m$ in~\eqref{eq:area-sandwich},
+$\E\mathcal L=O(n+g^2)$ by Theorem~\ref{thm:scan}, and $J\le U$.
+The initial scan suffices for the lower bound when $m\ge\rho N$
+or $m<N/4$ (in the latter case $W_N=O(n)$ by a binomial tail bound).
+In the remaining range $n=\Theta(N)$ and either $U=\infty$
+or $U=\Theta(N^2/\log^2 N)$. We may assume $N$ large.
+
+Put $\lambda=(1/2+\rho)/2$. For $m\le\lambda N$,
+\eqref{eq:few-layers} implies that, except with probability
+$O(e^{-cN})$, separation forces $\mathcal L\ge c'N^2$.
+Containment gives $\mathcal A=0$ and always $\mathcal A\le m(N+1)$.
+Hence $\E J\ge c''\E\min\{\mathcal A,U\}-O(1)$ for some $c''>0$.
+If $N\Delta\le U/2$, then $\mathcal A\le U$ except with probability
+$O(N^{-4})$ by~\eqref{eq:area-concentration}, since finite $U$
+dominates $N^{3/2}\sqrt{\log N}$. Truncation therefore costs $O(1)$
+in the mean and $\E\mathcal A\ge W_N-N$.
+If $N\Delta>U/2$, the same estimate gives $\mathcal A\ge U/4$
+with probability tending to one. In either case $n+\E J$ is at
+least a constant times $n+\min\{W_N,U\}$.
+
+For $\lambda N<m<\rho N$, the area exceeds $c'N^2$ except with
+exponentially small probability. When $g^2/N$ is bounded, the
+initial scan suffices. Above a sufficiently large fixed cutoff,
+\eqref{eq:few-layers} bounds the probability of
+$d_m\le h(Y_N)+ag^2/N$ by $1/8$. Thus with probability at least
+$1/2$ we have both the stated area bound (hence separation) and
+$\mathcal L\ge ag^2$. This gives $n+\E J=\Omega(n+\min\{g^2,U\})$.
+\end{proof}
+
+\subsection{Which search finishes?}\label{sec:branches}
+Take finite $U$. For $m/N$ in a compact subinterval of $(1/2,\rho)$,
+the algorithm uses square tabulation with probability $1-e^{-\Omega(N)}$.
+Indeed the two random counts are both at least a constant times
+$N^2$ outside an exponentially small event, by
+\eqref{eq:area-concentration} and~\eqref{eq:few-layers}, whereas
+$U=o(N^2)$.
+
+The two ends of this range have different scales. For
+$N/2\le m\le\lambda N$ the layer passes fail to finish on separation
+except with exponentially small probability. By
+\eqref{eq:area-concentration}, when
+$(m-N/2-m/B^2)/\sqrt N$ tends to $+\infty$ the square search takes
+over with probability tending to one. When it tends to $-\infty$
+the algorithm reports containment or uses intervals with probability
+tending to one. For $\lambda N<m\le\rho N$, the area exceeds $U$
+with probability tending to one. If $g/(N/B)\to\infty$, the lower
+tail bound~\eqref{eq:few-layers} implies $\mathcal L>U$ with high
+probability. If $g/(N/B)\to0$, then $\E\mathcal L=O(n+g^2)=o(U)$
+and Markov's inequality shows that the layer search finishes
+with high probability. For instance at
+$m=\lfloor\rho N-N^{2/3}\rfloor$ the expected time is $\Theta(N^{4/3})$.
+
+\subsection{Initial state visits for the two-search baseline}
+We set $U=\infty$ throughout this comparison. The table counts
+individual visits in the two simpler searches and their combination.
+It does not measure packed operations.
+Table~\ref{tab:counts} uses~\eqref{eq:visits} to compute visits from
+$d$, $h$ and $\mathcal A$. Each row uses 128 fresh pseudorandom
+pairs, shared by the three searches. The counts include failed passes
+and exclude preprocessing and recovery.
+At $N=16384$ and $m=N/2$, 62 pairs give containment, 3 finish within
+the layer budget and 63 switch to intervals. The adaptive mean is
+about $36\%$ below the layer mean, while intervals alone cost fewer
+visits still. At $N=1024$ and the same ratio the adaptive mean is
+slightly higher than the layer mean. At the two higher ratios with
+$N\ge4096$ no pair exhausts the budget before success.
+
+\begin{table}[htbp]
+\centering
+\caption{Mean initial entries in thousands. The last column gives the
+paired difference (adaptive minus layers) and one standard error.
+Here $m=\lfloor rN\rfloor$. The last ratio uses the rounded threshold.}
+\label{tab:counts}
+\smallskip\small
+\begin{tabular}{rr|rrr|r}
+$N$ & $r$ & Layers & Intervals & Adaptive & Difference \\ \hline
+1024  & .500   & 4.88    & 6.31     & 4.97   & $0.08\pm0.25$ \\
+4096  & .500   & 93.01   & 55.09    & 84.01  & $-9.00\pm4.44$ \\
+16384 & .500   & 1160.77 & 401.93   & 740.75 & $-420.03\pm65.32$ \\ \hline
+1024  & .535   & 5.53    & 33.79    & 5.79   & $0.27\pm0.13$ \\
+4096  & .535   & 43.34   & 568.33   & 43.34  & $0$ \\
+16384 & .535   & 413.85  & 9381.62  & 413.85 & $0$ \\ \hline
+1024  & .57044 & 1.88    & 71.55    & 1.88   & $0$ \\
+4096  & .57044 & 7.07    & 1182.73  & 7.07   & $0$ \\
+16384 & .57044 & 26.50   & 19029.58 & 26.50  & $0$
+\end{tabular}
+\end{table}
+
+The repository contains the programs, a check of the visit counts
+against execution traces and a separate check of witness recovery
+against an unpruned dynamic program.

@@ -1,0 +1,447 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hmargin=25mm,vmargin=23.5mm]{geometry}
+\usepackage{microtype}
+\renewcommand{\figurename}{Fig.}
+\makeatletter
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  {\small\noindent\textbf{#1}\enspace #2\par}%
+  \vskip\belowcaptionskip}
+\makeatother
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Worst-case and average-case bounds for shortest separating subsequences},pdfauthor={Duo Huang},pdfsubject={String algorithms and average-case analysis}}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathop{\rm E}\nolimits}
+\newcommand{\Var}{\mathop{\rm Var}\nolimits}
+\newcommand{\SAS}{\mathop{\rm SAS}\nolimits}
+\newcommand{\Geom}{\mathop{\rm Geom}\nolimits}
+\title{Worst-case and average-case bounds for shortest separating subsequences}
+\author{Duo Huang}\date{}
+\newcommand{\sub}{\preceq}
+\newcommand{\nsub}{\npreceq}
+\newcommand{\spanval}{\mathop{\rm span}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Worst-case and average-case bounds\\[2pt]for shortest separating subsequences\par}
+\smallskip
+{\large Duo Huang\par}
+{\small Anhui University, Hefei, China\par}
+{\small \href{mailto:duohuang@stu.ahu.edu.cn}{\texttt{duohuang@stu.ahu.edu.cn}}\par}
+\smallskip
+{\small Preprint \quad 23 December 2026\par}
+\end{center}
+\begin{abstract}
+Given words $X$ and $Y$, how few letters of $X$ suffice to show that
+$X$ does not embed in $Y$ as a subsequence? For a fixed alphabet we
+find a shortest such witness and its positions, or report containment,
+in $O(n+mN/\log^2 n)$ worst-case time and $O(n)$ words of space on a
+word RAM with $\Theta(\log n)$-bit words, where $m=|X|$, $N=|Y|$ and $n=m+N+2$. The dynamic program
+has unbounded adjacent differences. We tabulate squares with small
+boundary variation and subdivide the others, charging the subdivisions
+to the total variation of the table.
+
+Two simpler searches use greedy match intervals and the excess
+over the shortest absent length of $Y$. Combining them with the square
+algorithm gives an expected time bound tight up to constant factors
+for this algorithm at all lengths of two independent fair binary words.
+The expected cost is of order $N^{3/2}$ at $m=N/2+O(\sqrt N)$,
+of order $N^2/\log^2 N$ at fixed ratios strictly between $1/2$ and
+$\rho=(4-1/\sqrt3)/6$, and linear at $m=\rho N+O(\sqrt N)$.
+We compute the joint generating function of a renewal step, obtaining
+both the exact threshold $\rho$ for realizing a shortest absent word
+of $Y$ in $X$ and the variance of its Gaussian window. We give
+an exact recurrence for finite hit probabilities. A first correction
+to the Gaussian approximation has uniform error $O(N^{-1})$ for the
+distribution function and $O(N^{-3/2})$ for point probabilities.
+\end{abstract}
+
+\noindent\textbf{Keywords.} String algorithms, subsequence set inclusion,
+average-case analysis, shortest absent subsequences, random words.
+
+\section{Introduction}
+Two traces, $011$ and $000$, both fail to embed in the log $001$
+even if we allow gaps. How many events of each trace suffice to show
+the mismatch?
+For $011$ the last two bits suffice, since $11$ is absent.
+For $000$ all three bits are essential. Yet deleting one bit makes
+either trace fit.
+
+Write $z\preceq v$ if $z$ is a subsequence of $v$. For a source $v$
+of length $m$ and a target $u$ of length $N$ over a common finite
+alphabet $\Sigma$, put
+\[
+ d(v,u)=\min\{|z|:z\preceq v,\ z\not\preceq u\},\qquad
+ \min\varnothing=\infty .
+\]
+A minimizing word is a \emph{shortest separator}. The direction matters. The witness must
+occur in $v$.
+A greedy scan decides whether one exists, since $d(v,u)=\infty$
+exactly when $v\preceq u$. The standard
+dynamic program finds a shortest separator in $O(mN)$ time for positive lengths over a
+fixed alphabet~\cite{survey,amarilli}.
+
+\paragraph{Two measures of search cost.}
+The target alone gives a lower bound $h(u)$, the length of a
+shortest word over $\Sigma$ absent from $u$ as a subsequence.
+Write $\SAS(u)$ for the family of such words. For example,
+$\SAS(001)=\{10,11\}$ over $\{0,1\}$. The \emph{layer search}
+tests the whole family in one pass. Each further pass permits
+one extra letter. For $d=d(v,u)<\infty$ the number of extra
+letters is $e=d-h(u)$. We set $e=\infty$ on containment.
+
+The \emph{interval search} prunes the table of prefix pairs. At a cut
+in the source, matching the full prefix bounds how far a greedy match
+of any selected subsequence could have advanced in the target. A backward match of the suffix tells
+how far it must have advanced for failure still to be possible.
+The number $\mathcal A$ of target states between these bounds,
+summed over all source cuts, is computable in linear time
+(Section~\ref{sec:interval}).
+
+For $v=0^r$ and $u=0^{r-1}1$, every zero is essential and only
+one state survives per source letter. For the same source against
+$1^r$, almost the whole table survives but a single zero suffices.
+
+\paragraph{A third option.}
+There are inputs on which both searches inspect a quadratic number
+of states. We use a tabulation algorithm as a third option. The
+obstacle to a fixed lookup table is that adjacent answers can jump
+by arbitrarily much. What matters for a square is how much variation
+falls on its boundary. If the boundary is too expensive to encode,
+we divide the square into four. A scale-dependent allowance for the
+variation makes the total number of subdivisions no larger in order
+than the number of original squares.
+
+\paragraph{Main result.}
+Set $n=m+N+2$. Write $\mathcal L=(N+1)(1+e)$ on separation
+and $\mathcal L=0$ on containment. This is the number of nonterminal
+states inspected by full layer scans before reconstruction.
+Fix a power of two $B=\Theta(\log n)$ as in Section~\ref{sec:dp} and put
+$U=\lceil mN/B^2\rceil$. The algorithm first spends up to
+$\min\{\mathcal A,U\}$ visits on layers. If no complete pass succeeds
+within that budget, it uses the cheaper of the two bounds
+$\mathcal A$ and $U$ to choose its remaining search.
+
+\begin{theorem}[Directed search]\label{thm:adaptive}
+On a word RAM with $\Theta(\log n)$ bits per word, the algorithm of
+Section~\ref{sec:adaptive} on two words over a fixed finite alphabet,
+$m\ge0$, $N\ge1$, reports containment or returns a shortest separator
+and its increasing source positions. It uses $O(n)$ words and time
+\[
+ T=\Theta\!\left(n+\min\{\mathcal A,\mathcal L,U\}\right)
+   =O\!\left(n+\frac{mN}{\log^2 n}\right)
+\]
+including table construction and reconstruction.
+For independent words $X_m,Y_N$ of i.i.d.\ fair bits, put
+\[
+ \rho=\frac{4-1/\sqrt3}{6},\quad
+ g=(\rho N-m)_+,\quad W_N=N\E[(m-Z_N)_+],\quad
+ Z_N\sim\operatorname{Bin}(N,1/2),
+\]
+where $a_+=\max(a,0)$. Uniformly in both lengths,
+\[
+ \E T=\Theta\!\left(n+\min\{W_N,g^2,U\}\right).
+\]
+Omitting tabulation gives the same two $\Theta$ bounds with $U$
+replaced by $\infty$.
+\end{theorem}
+
+\paragraph{What changes as the source grows?}
+The constant $\rho$ is about $0.57044$.
+At $m=N/2+O(\sqrt N)$ a greedy match leaves order $\sqrt N$ source
+letters unmatched in expectation. The column count in
+Theorem~\ref{thm:area} turns this into order $N^{3/2}$ work.
+At any fixed ratio strictly between $1/2$ and $\rho$, tabulation
+reduces the quadratic expected cost of the two simpler searches
+by a factor of order $\log^2 N$.
+
+At $m=\lfloor\rho N\rfloor$ the first layer misses with probability
+tending to $1/2$. Nevertheless the expected number of further passes
+stays bounded. In fact, within $\rho N+O(\sqrt N)$ the entire
+search has linear expected cost. The threshold measures the advantage
+of choosing the witness after seeing both words. A list of
+$\exp(o(N))$ shortest absent words chosen from the target alone
+needs about $2N/3$ source letters for even one hit
+(Section~\ref{sec:preselect}).
+
+Section~\ref{sec:algorithm} develops the two simpler searches.
+Sections~\ref{sec:dp}--\ref{sec:adaptive} give the packed algorithm
+and the budget rule. Section~\ref{sec:average} proves the expected
+bound. We derive the exact threshold in Section~\ref{sec:phase},
+the limiting distance profile in Section~\ref{sec:shape} and
+the finite-length tail bounds in Section~\ref{sec:edge}.
+
+\paragraph{Related work.}
+For $S_k(v)=\{z:z\preceq v,\ |z|\le k\}$, the inclusion
+$S_k(v)\subseteq S_k(u)$ holds exactly when $d(v,u)>k$.
+For $k\le m$ it suffices to test words of length exactly $k$,
+since shorter subsequences extend to that length in $v$.
+Fraser's shortest consistent subsequence~\cite{fraser} with one
+positive and one negative example has length $d(v,u)$. See also
+Rubinov and Timkovsky~\cite[pp.~465--466]{rubinov} and
+Mancheron and Symphor, \emph{Finding Frequent Subsequences in a Set
+of Texts} (\href{https://inria.hal.science/inria-00257561}{HAL
+inria-00257561}, version~1, Sec.~4). Simon's congruence~\cite{simon}
+tests equality of the two sets $S_k$. Gawrychowski et al.~\cite{gaw}
+raised the one-sided question, called \emph{SubseqSetInclusion}
+by Kim, Ko and Han~\cite{kim}.
+H\'ebrard's linear algorithm for binary words~\cite{hebrard}
+minimizes over both directions. Near $\rho$ the shorter witness
+typically has the opposite direction (Section~\ref{sec:shape}).
+
+For positive lengths and alphabet size $q$, Kosche et al.~\cite[Sec.~5]{survey}
+find a shortest word in the intersection of the source subsequence
+automaton and the automaton for words absent from the target.
+This takes $O(qmN)$ time. The minimum-length matching algorithm of Amarilli
+et al.~\cite[Theorem~5.1]{amarilli} gives the same bound by taking
+the latter automaton, with $O(qN)$ transitions, and the source as
+input. We exploit two order properties of the target automaton.
+At a fixed source cut the states from which failure is still possible
+form a suffix of the state order. At a fixed excess over $h(u)$, only
+the earliest source endpoint for a target state is needed. These give
+the interval and layer bounds, respectively. In both cases we
+recover the witness in linear space. Our third search adapts the tabulation method of
+Masek and Paterson~\cite{masek}. Their edit-distance blocks have
+bounded differences. The sufficient conditions in
+Grabowski~\cite[Lemma~1]{grabowski} also require local dependencies and
+unit-bounded differences. In our table the previous occurrence of a
+letter can be arbitrarily far away. We keep its predecessor value on
+the boundary and use monotonicity to bound the cost of subdivisions.
+The matching time bounds in
+Theorem~\ref{thm:adaptive} apply to the resulting implementation.
+
+\section{Finding a shortest separator}\label{sec:algorithm}
+Consider first arbitrary words $v,u$ of lengths $m,N$ over a common
+alphabet $\Sigma$ of size $q\ge1$. Here $h(u)$ is taken over $\Sigma$.
+Letters are supplied as integers in $\{1,\ldots,q\}$.
+We count words of space and assume constant-time indexing,
+comparisons, addition, subtraction, shifts and Boolean operations.
+Counters of size $O(n^2)$ use a constant number of words.
+The few products and quotients needed to set budgets can be computed
+by shifts, addition and long division in $O(\log n)$ total time.
+Logarithms in algorithmic cost bounds have base two.
+A direct dynamic program on suffix pairs takes $O(mN)$ time for
+positive lengths over a fixed alphabet. It either skips the first
+source letter or selects it and moves past its first target occurrence.
+A missing occurrence gives immediate separation. We first analyze
+the layer search. Section~\ref{sec:interval} returns to the direct
+dynamic program and bounds the area it needs to visit.
+
+\subsection{Searching by excess}
+\begin{theorem}[Layer search]\label{thm:algorithm}
+If $v\preceq u$, containment can be reported in $O(m+N+1)$ time.
+Otherwise, with $e=d(v,u)-h(u)$, a shortest separator and its
+positions in $v$ can be found in
+\[
+  O\bigl(q[m+(N+1)(1+e)]\bigr)\ \text{time and}\
+  O\bigl(q(m+N+1)\bigr)\ \text{space}.
+\]
+\end{theorem}
+
+\begin{proof}
+Test containment greedily, reading the entire target. On failure, build the successor
+tables of the two subsequence automata~\cite{baeza}. State $j$ of
+the target records the last matched position, initially $0$.
+The transition on $c$ goes to the first occurrence $j'$ strictly
+after $j$, or to the terminal failure state $N+1$. The source
+uses the corresponding convention, except that a missing source
+transition is forbidden.
+
+\smallskip\noindent\textit{Charging only the excess.}
+Let $h_j$ be the shortest absent length of the target suffix
+after position $j$. Set $h_{N+1}=0$ and evaluate backwards
+$h_j=1+\min_{c\in\Sigma}h_{\mathrm{next}(j,c)}$.
+Give a target step $j\to j'$ cost $1+h_{j'}-h_j$.
+The recurrence makes the cost nonnegative, and suffix containment
+gives $h_{j'}\le h_j$. Thus each step costs zero or one.
+On a path to failure the charges telescope to its length minus
+$h_0$. Every shortest separator first fails on its last letter.
+
+For each cost $b$ and target state $j$ store the earliest source
+endpoint of a path to $j$ with total cost $b$. A later endpoint
+offers no extra continuations. Start at $(0,0)$ with source endpoint
+$0$. Visit states in increasing order of $b$, then of $j$. At each
+reachable state, try every available source letter using both successor
+tables, retaining the smaller endpoint at the destination.
+Each step advances the target, so a state is final when scanned.
+The first layer containing failure gives $b=e$, without advance
+knowledge of $e$. Two rows of $N+2$ entries suffice.
+
+\smallskip\noindent\textit{Recovering the witness in linear space.}
+Keeping all predecessors would use a row per layer. We adapt the
+divide-and-conquer idea of Hirschberg~\cite{hirschberg} by splitting
+at a unit-cost step. A subproblem asks for a path from target
+state $a$ to state $b$ of exact cost $\ell$, using source positions
+in $(i_0,r]$. Initially these parameters are $(0,N+1,e,0,m)$.
+Run the same scan on $[a,b]$ from source endpoint $i_0$, discarding
+steps beyond $b$ or $r$ and retaining the original charges.
+For $\ell=0$ one row of predecessors gives the path.
+
+For $\ell>0$ put $t=\lfloor \ell/2\rfloor$. Whenever a path crosses from
+layer $t$ to $t+1$, tag its new entry with the crossing step
+$(j,j',i)$, where $i$ is the selected source position. Carry the
+tag with the winning endpoint at subsequent relaxations.
+The tag at state $b$ in layer $\ell$ belongs to a feasible path,
+since each retained endpoint and its tag come from the same path.
+Release the rows, reconstruct the prefix from $a$ to $j$ at cost
+$t$ using $(i_0,i-1]$, output position $i$, then reconstruct the suffix
+from $j'$ to $b$ at cost $\ell-t-1$ using $(i,r]$.
+The tagged path witnesses feasibility of both calls. Any reconstructed
+prefix ends before $i$, so it can use the stored letter $v_i$ at $i$
+even if an earlier occurrence is available. The target step stays
+$j\to j'$. This proves correctness by induction on $\ell$.
+
+A call of width $w=b-a+1$ takes $O(qw(\ell+1))$ work outside its
+children. Their target intervals are disjoint since $j<j'$, and
+each child budget is at most $\ell/2$. At depth $s$ the widths
+sum to at most $N+2$ and the budgets are at most $e/2^s$.
+Summing over $O(1+\log(1+e))$ levels gives $O(q(N+1)(1+e))$ work.
+The two global successor tables are reused. The rows, recursion
+stack and output together use $O(N+1)$ additional space.
+\end{proof}
+
+For $v=000$ and $u=001$ the path on $000$ visits states
+$0,1,2,4$ with suffix values $2,2,1,0$. Its charges are $1,0,0$.
+For $v=011$ the path on $11$ visits $0,3,4$ with charges $0,0$.
+The first search needs one extra layer and the second none.
+The program \texttt{code/witness.py} in the repository implements
+both the search and the reconstruction.
+
+\input{intervals}
+\input{phase}
+\input{shape}
+
+\section{Discussion}
+At a fixed ratio between $1/2$ and $\rho$, both the interval area
+and the number of layer visits concentrate on the quadratic scale.
+The gain from tabulation comes from doing less work per cell. Can
+one instead reduce the number of cells enough to obtain expected time
+$O(N^{2-\eta})$ for a fixed $\eta>0$ throughout this interval?
+
+The binary threshold calculation uses the fact that after an advance
+there is only one trailing bit. For a larger alphabet several partial
+matches can lag behind simultaneously. Determining whether a finite
+collection of such lags suffices to compute the first-pass threshold
+would extend the average-case analysis beyond two letters.
+
+\appendix
+\input{other-targets}
+\input{certificate}
+\input{shape-bounds}
+
+\section*{Code and data}
+The source, verification programs, sampling records and instructions
+are available at \url{https://github.com/C01in-0/shortest-separating-subsequences}.
+The reference implementation uses memoized lookups to check the
+packed transitions. The time bound in Theorem~\ref{thm:adaptive}
+uses the direct tables of Section~\ref{sec:dp}.
+\paragraph{Figure sources.}\label{fig:preparation}
+Figure~\ref{fig:excess} uses 256 distances computed in C++.
+Figure~\ref{fig:triple-scan} depicts the three consecutive bridges in
+the proof. Figure~\ref{fig:window-hits} uses the binary scan of
+Section~\ref{sec:phase} and the recorded simulation seeds.
+\par\medskip
+\begingroup\fontsize{9.5}{11.5}\selectfont
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt plus .3pt minus .3pt}
+\bibitem{omnibus} S. Abraham, G. Brockman, S. Sapp and A. P. Godbole.
+Omnibus sequences, coupon collection, and missing word counts.
+\emph{Methodol. Comput. Appl. Probab.} 15 (2013), 363--378.
+\url{https://doi.org/10.1007/s11009-011-9247-6}.
+\bibitem{alexander} K. S. Alexander. The rate of convergence of the mean
+length of the longest common subsequence.
+\emph{Ann. Appl. Probab.} 4 (1994), 1074--1082.
+\url{https://doi.org/10.1214/aoap/1177004903}.
+\bibitem{amarilli} A. Amarilli, F. Manea, T. Ringleb and M. L. Schmid.
+Linear time subsequence and supersequence regex matching.
+In \emph{MFCS 2025}, LIPIcs 345, 9:1--9:19.
+\url{https://doi.org/10.4230/LIPIcs.MFCS.2025.9}.
+\bibitem{baeza} R. A. Baeza-Yates. Searching subsequences.
+\emph{Theoret. Comput. Sci.} 78 (1991), 363--376.
+\url{https://doi.org/10.1016/0304-3975(91)90358-9}.
+\bibitem{barker} L. Barker, P. Fleischmann, K. Harwardt, F. Manea
+and D. Nowotka. Scattered factor-universality of words.
+In \emph{Developments in Language Theory}, (2020), 14--28.
+\url{https://doi.org/10.1007/978-3-030-48516-0_2}.
+\bibitem{chvatal-sankoff} V. Chv\'atal and D. Sankoff. Longest common
+subsequences of two random sequences.
+\emph{J. Appl. Probab.} 12 (1975), 306--315.
+\url{https://doi.org/10.2307/3212444}.
+\bibitem{day} J. D. Day, P. Fleischmann, M. Kosche, T. Ko{\ss},
+F. Manea and S. Siemer. The edit distance to $k$-subsequence
+universality. \emph{J. Comput. Syst. Sci.} 154 (2025), 103681.
+\url{https://doi.org/10.1016/j.jcss.2025.103681}.
+\bibitem{nearly} P. Fleischmann, L. Haschke, J. H\"ofer, A. Huch,
+A. Mayrock and D. Nowotka. Nearly $k$-universal words---investigating
+a part of Simon's congruence. \emph{Theoret. Comput. Sci.} 974 (2023), 114113.
+\url{https://doi.org/10.1016/j.tcs.2023.114113}.
+\bibitem{fraser} C. Fraser. Consistent subsequences and supersequences.
+\emph{Theoret. Comput. Sci.} 165 (1996), 233--246.
+\url{https://doi.org/10.1016/0304-3975(95)00138-7}.
+\bibitem{gaw} P. Gawrychowski, M. Kosche, T. Ko{\ss}, F. Manea and S. Siemer.
+Efficiently testing Simon's congruence. In \emph{STACS 2021},
+LIPIcs 187, article 34.
+\url{https://doi.org/10.4230/LIPIcs.STACS.2021.34}.
+\bibitem{grabowski} S. Grabowski. New tabulation and sparse dynamic
+programming based techniques for sequence similarity problems.
+\url{https://arxiv.org/abs/1312.2217}.
+\bibitem{hebrard} J.-J. H\'ebrard. An algorithm for distinguishing
+efficiently bit-strings by their subsequences.
+\emph{Theoret. Comput. Sci.} 82 (1991), 35--49.
+\url{https://doi.org/10.1016/0304-3975(91)90170-7}.
+\bibitem{hirschberg} D. S. Hirschberg. A linear space algorithm for
+computing maximal common subsequences. \emph{Commun. ACM} 18 (1975),
+341--343. \url{https://doi.org/10.1145/360825.360861}.
+\bibitem{indeterminate} C. S. Iliopoulos, M. S. Rahman and W. Rytter.
+Algorithms for two versions of LCS problem for indeterminate strings.
+In \emph{IWOCA 2007}.
+\url{https://www.mimuw.edu.pl/~rytter/MYPAPERS/ILCS_ICLCS_New1.pdf}.
+\bibitem{janson} S. Janson. On a central limit theorem in renewal theory.
+\emph{Statist. Probab. Lett.} 204 (2024), 109948.
+\url{https://doi.org/10.1016/j.spl.2023.109948}.
+\bibitem{kim} S. Kim, S.-K. Ko and Y.-S. Han. Simon's congruence pattern
+matching. \emph{Theoret. Comput. Sci.} 994 (2024), 114478.
+\url{https://doi.org/10.1016/j.tcs.2024.114478}.
+\bibitem{kosche} M. Kosche, T. Ko{\ss}, F. Manea and S. Siemer.
+Absent subsequences in words. \emph{Fund. Inform.} 189 (2022), 199--240.
+\url{https://doi.org/10.3233/FI-222159}.
+\bibitem{survey} M. Kosche, T. Ko{\ss}, F. Manea and S. Siemer.
+Combinatorial algorithms for subsequence matching: A survey.
+In \emph{NCMA 2022}, EPTCS 367, 11--27.
+\url{https://doi.org/10.4204/EPTCS.367.2}.
+\bibitem{lueker} G. S. Lueker. Improved bounds on the average length of
+longest common subsequences. \emph{J. ACM} 56 (2009), article 17, 1--38.
+\url{https://doi.org/10.1145/1516512.1516519}.
+\bibitem{manea} F. Manea, T. Ringleb, S. Siemer and M. Winkler.
+Efficiently finding all shortest absent subsequences in a string.
+In \emph{Timeless Machines: Computability Across Eras} (CiE 2026),
+LNCS 16674, 405--420.
+\url{https://doi.org/10.1007/978-3-032-31348-5_27}.
+\bibitem{masek} W. J. Masek and M. S. Paterson.
+A faster algorithm computing string edit distances.
+\emph{J. Comput. System Sci.} 20 (1980), 18--31.
+\url{https://doi.org/10.1016/0022-0000(80)90002-1}.
+\bibitem{middendorf} M. Middendorf. The shortest common nonsubsequence
+problem is NP-complete. \emph{Theoret. Comput. Sci.} 108 (1993), 365--369.
+\url{https://doi.org/10.1016/0304-3975(93)90200-D}.
+\bibitem{arrays} M. Pavez-Sign\'e, D. A. Quiroz and
+N. Sanhueza-Matamala. Universal arrays.
+\emph{Discrete Math.} 344 (2021), 112626.
+\url{https://doi.org/10.1016/j.disc.2021.112626}.
+\bibitem{rubinov} A. R. Rubinov and V. G. Timkovsky.
+String noninclusion optimization problems.
+\emph{SIAM J. Discrete Math.} 11 (1998), 456--467.
+\url{https://doi.org/10.1137/S0895480192234277}.
+\bibitem{simon} I. Simon. Piecewise testable events.
+In \emph{Automata Theory and Formal Languages}, LNCS 33 (1975), 214--222.
+\url{https://doi.org/10.1007/3-540-07407-4_23}.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,109 @@
+\section{Interval search beyond uniform random words}\label{app:other}
+Allow the target to be an \emph{indeterminate string}~\cite{indeterminate}.
+Its $j$th position is a nonempty set $u_j\subseteq\Sigma$. A match
+uses one allowed letter per selected position, in order. An ordinary
+word has singleton sets. Thus $z\not\preceq u$ means that every
+choice of one letter per position fails to contain $z$. Use
+$\mathrm{next}(j,c)=\min\{k>j:c\in u_k\}$ with default $N+1$.
+The deterministic layer algorithm of Theorem~\ref{thm:algorithm}
+works unchanged with these transitions. Greedy matching still gives
+the earliest possible endpoint, and suffix containment still gives
+zero-one charges. The interval proof also carries over. A greedy
+prefix gives the earliest possible end of the full prefix, and a
+backwards greedy scan gives the latest possible start of the suffix.
+Every subsequence of an embeddable word remains embeddable, so the
+pruning and reconstruction arguments apply verbatim.
+For packing, encode each target set with a fixed number of bits.
+Use the last position allowing $c$ for $p_c(j)$. In a square update
+all $U_c$ for the current set simultaneously from the same old
+predecessor. In a row piece and during backward recovery use membership
+in place of equality. The number of interfaces stays constant and
+the variation bounds and cut identity are unchanged. Thus
+the per-input guarantee of Theorem~\ref{thm:adaptive} is unchanged.
+
+For example, let $v=010$ and let the three target positions allow
+$\{0\},\{0,1\},\{1\}$. Both single letters occur, while $10$ fails
+for either choice at the middle position. Thus $d=2$.
+
+\subsection{Unequal hit probabilities}
+Fix the source and take independent target positions with the
+same distribution on nonempty subsets of $\Sigma$. Put
+$p_c=\Pr(c\in u_j)>0$ for all $c\in\Sigma$. These probabilities
+need not be equal or sum to one. Let
+\[
+ S_i=\sum_{k=1}^i G_k,\qquad G_k\sim\Geom(p_{v_k})\ \text{independently},
+ \qquad
+ M=\sum_{k=1}^m\frac1{p_{v_k}},\quad
+ V=\sum_{k=1}^m\frac{1-p_{v_k}}{p_{v_k}^2}.
+\]
+Each wait counts the successful trial. Hence $S_m$ has the law
+of the time to embed $v$ in an infinite target, with mean $M$ and
+variance $V$. In this appendix $d=d(v,u)$.
+
+\begin{theorem}[Area at the containment threshold]\label{thm:other}
+For a fixed target law and any sequence of prescribed source words
+with $V\to\infty$ and $(M-N)/\sqrt V\to x\in\mathbb R$,
+\[
+ \Pr(d<\infty)\longrightarrow\Phi(x),\qquad
+ \frac{\E \mathcal A}{m\sqrt V}\longrightarrow \phi(x)+x\Phi(x).
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a column $1\le j\le N$. Membership $j\in I_i$ holds precisely when
+the prefix of length $i$ fails in positions $1,\ldots,j-1$ and
+the suffix of length $m-i$ fails in positions $j+1,\ldots,N$.
+The tests are independent since they use disjoint sets of independent
+target positions.
+The two probabilities are those of $S_i\ge j$ and
+$S_m-S_i>N-j$, respectively. Reversing the order of the suffix
+waits preserves their sum in distribution. Column zero needs only
+$S_m-S_i>N$. Summing the probabilities gives the following identity
+for the mean, where $R_i=S_m-S_i$.
+\[
+ \E \mathcal A=\sum_{i=0}^{m-1}\E\!\left[
+    (\min(S_i,N)+\min(R_i,N)-N)_+ +{\bf1}_{\{R_i>N\}}\right].
+\]
+Indeed, the first term counts integers $j\in[1,N]$ satisfying the
+two wait inequalities. This argument uses independence at a fixed
+cut only. The actual forward and backward scans can overlap.
+
+Put $W=(S_m-N)_+$. The positive part inside the sum equals
+$W-(S_i-N)_+-(R_i-N)_+$. Since each wait is at least one,
+the two subtracted terms are bounded by $(W-m+i)_+$ and $(W-i)_+$.
+Summed over $i$, these bounds total at most $W^2$. Thus
+\[
+        m\E W-\E W^2\le\E \mathcal A\le m\E W+m .
+\]
+For a fixed finite alphabet and fixed law the sum of third absolute
+central moments is $O(V)$, by taking the maximum ratio to variance
+over the nonconstant wait laws. The Lyapunov central limit theorem
+gives $(S_m-M)/\sqrt V\Rightarrow Z$ for a standard normal $Z$.
+The probability claim follows from $S_m>N$. Since $\E W^2=O(V)$,
+uniform integrability gives
+$\E W/\sqrt V\to\E(Z+x)_+=\phi(x)+x\Phi(x)$.
+Now $V=O(m)$, so the error terms vanish after division by $m\sqrt V$.
+
+\end{proof}
+
+For example, a binary target with probabilities $1/6,1/3,1/2$
+for $\{0\},\{1\},\{0,1\}$ gives mean waits $3/2$ for a zero and
+$6/5$ for a one. The containment threshold depends on the counts
+of these symbols in the source. When all $p_c$ are equal, the
+column argument of Theorem~\ref{thm:area} gives its exact formula
+with $p$ set to the common probability. Each scan succeeds at its
+next position with probability $p$ given its past, and the two
+scans for a fixed column use disjoint positions.
+
+\subsection{Where the binary assumption enters}
+The analysis of the layer count uses independent fair bits.
+The bridge construction uses the fact that a binary arch
+$ab^\ell$ with $\ell\ge2$ fixes the next letter of a shortest absent
+word at $a$ (Lemma~\ref{local}). Fairness makes the bridge cost law
+the same for both inherited bits under exchange of zero and one.
+For a ternary example, the complete arch $0112$ in a right-to-left
+decomposition admits both $20$ and $22$ as absent pairs. A pending
+$2$ thus has two possible successors even in an arch of length four.
+For an independent binary source with $\Pr(1)=p$, the mean waits for
+a specified $1$ and $0$ are $1/p$ and $1/(1-p)$, respectively
+($0<p<1$). The waiting-time law then depends on which bit is required.

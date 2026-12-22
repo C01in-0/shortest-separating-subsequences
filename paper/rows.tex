@@ -1,0 +1,51 @@
+\section{One logarithm by row packing}\label{sec:rows}
+This section and Section~\ref{sec:trace} give a self-contained route to
+the single-logarithm bound. Keep columns $1,\ldots,s$ in contiguous
+pieces. Store column zero separately. A piece of length $\ell$ with
+old values $A_1,\ldots,A_\ell$ has weight
+$\ell+A_\ell-A_1$. Keep each weight at most $B$. Store the base
+$A_1$ in one word. The target letters and unary successive gaps
+with delimiters need $O_\Sigma(B)$ bits. For the first row use pieces
+of length at most $B$ with constant value $M$.
+
+\paragraph{Updating a piece.}
+For a new source letter $c$, carry the preceding old cell and the
+old value just before the last $c$ seen in the target, initially
+$D(i-1,0)$ and $0$, respectively. If the piece starts with $c$, replace
+the second carry by the first. Call the resulting second carry $H$.
+Monotonicity gives $H\le A_1$. Let $r$ be the first occurrence of
+$c$ strictly after position one of the piece, or $\ell+1$ if absent.
+\begin{itemize}
+\item For $t<r$ the output is $\min(A_t,H+1)$. If $H<A_1$ this is
+the constant $H+1$. Otherwise it is $A_1+\min(A_t-A_1,1)$.
+\item For $t\ge r$ the last occurrence has its predecessor inside the
+piece. With $p$ this local last occurrence at or before $t$, the
+output is $A_1+\min(A_t-A_1,1+A_{p-1}-A_1)$.
+\end{itemize}
+Each part has weight at most $B$. The second lies in $[A_1,A_\ell]$,
+and the first has span at most $A_\ell-A_1$. A lookup on the normalized
+piece, $c$ and the flag $H=A_1$ returns their codes and relative bases.
+The constant case uses $H+1$ directly. The first carry becomes $A_\ell$.
+The second stays $H$ if $r=\ell+1$, and otherwise becomes $A_{p-1}$
+for the last occurrence in the piece. These offsets also come from the
+lookup. A decision query for a specified local column returns the cheaper
+choice in~\eqref{eq:row}, preferring a skip on ties. For $H<A_1$ a prefix cell ties exactly when $A_t=A_1=H+1$,
+so the decision key includes the additional flag $A_1=H+1$.
+
+\paragraph{Repacking.}
+Append the at most two outputs in order. Join the last two pieces
+whenever their combined weight is at most $B$. Test this from lengths
+and endpoints. On success the gap at the join is at most $B$,
+so a lookup on both codes and this gap suffices.
+Once a join fails it cannot become feasible by extending the piece
+on the right. In the resulting row each disjoint adjacent pair has
+combined weight greater than $B$. Summing these weights, including
+the within-pair gaps, gives at most $s+M$. There are $O(1+s/B)$ pieces
+per row since $M\le s+2$.
+
+Thus one profile (the final row, including column zero) costs
+$O(a+s+1+as/B)$ time and $O(a+s+1)$ local words. Decoding the final
+row explicitly costs $O(s+1)$. For later traceback one may record
+each input piece, its row, its starting column and its decision key
+in processing order before repacking. This optional record uses
+$O(a+s+1+as/B)$ words.

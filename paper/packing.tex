@@ -1,0 +1,56 @@
+\section{A monotone table with large jumps}\label{sec:dp}
+Sections~\ref{sec:dp}--\ref{sec:trace} give a deterministic worst-case bound
+independent of the probabilistic estimates. We use $X,Y$ for
+the two input words and their subwords in recursive calls.
+
+\begin{proposition}\label{prop:packed}
+For fixed alphabet size the square algorithm of
+Section~\ref{sec:tiles} with the recovery procedure of
+Section~\ref{sec:trace} finds a shortest separator and its source
+positions or reports containment in $O(n+mN/\log^2 n)$ time and
+$O(n)$ words. Row packing alone gives $O(n+mN/\log n)$ time with
+the same space and output guarantees.
+\end{proposition}
+
+Work on a subproblem of lengths $a,s$ and renumber its words locally.
+Use $M=\min(a,s+1)+1$ for infinity. Every finite answer is smaller
+than $M$, since the first $\min(a,s+1)$ source letters suffice on
+noncontainment. Write
+\[
+ D(i,j)=\min\{M,d(X[1..i],Y[1..j])\},\qquad D(i,-1)=0 .
+\]
+Thus $D(0,j)=M$ for $j\ge0$, and $D(i,0)=1$ for $i>0$.
+Let $p_c(j)$ be the last position of $c$ in $Y[1..j]$, or zero.
+For $i,j\ge1$ and $c=X_i$,
+\begin{equation}\label{eq:row}
+ D(i,j)=\min\{D(i-1,j),\,1+D(i-1,p_c(j)-1)\}.
+\end{equation}
+Indeed, skipping $X_i$ gives the first term. For $p_c(j)>0$,
+a word ending in $c$ embeds precisely when its preceding part
+fits before that last occurrence. For $p_c(j)=0$ the single letter
+$c$ works. The first argument of the minimum caps every result at $M$.
+
+Each row is nondecreasing and each column nonincreasing by inclusion of
+subsequence sets. Even consecutive finite values can differ by an
+arbitrary amount. For $X=0^r1$ the value is one against $0^{r-1}$
+and $r$ against $0^{r-1}1$ for $r\ge 1$. We use monotonicity in place of a
+uniform bound on individual differences.
+
+\paragraph{Table size convention.}
+Fix $B$ to be the largest power of two at most
+$2^{-c}\lfloor\log_2(\max(m,N)+2)\rfloor$, with $B=1$ if this
+quantity is below one. Here $c$ is a sufficiently large fixed
+integer depending only on the alphabet and encodings. This uses only the bit length of $\max(m,N)+2$.
+For $B=1$ the same algorithm processes individual cells.
+In general $B=\Theta(\log n)$. All table keys below consist
+of $O_\Sigma(B)$ bits. A direct array indexed by all possible bit strings,
+including invalid codes with arbitrary default outputs, takes
+$2^{O_\Sigma(B)}\operatorname{poly}(B)$ construction time and words.
+Every entry is built by simulating a computation of size polynomial in
+$B$ on integers of $O_\Sigma(B)$ bits. We specify how to remove absolute
+values from the keys. Choose $c$ after fixing the encodings so that
+every key fits in a word and total construction is $O(n)$.
+A single choice of $B$ and one set of tables serve all recursive calls.
+Substrings, including reversed ones, are accessed by endpoints and
+orientation. The workspace for tables and temporary arrays is shared.
+For $m\le N$ the choice of $B$ depends only on $N$.

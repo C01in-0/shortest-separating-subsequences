@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the preprint and specify the version used."
+title: "Worst-case and average-case bounds for shortest separating subsequences"
+authors:
+  - family-names: Huang
+    given-names: Duo
+    affiliation: Anhui University
+version: "1.0"
+date-released: 2026-12-23
+repository-code: "https://github.com/C01in-0/shortest-separating-subsequences"
+preferred-citation:
+  type: manuscript
+  title: "Worst-case and average-case bounds for shortest separating subsequences"
+  authors:
+    - family-names: Huang
+      given-names: Duo
+      affiliation: Anhui University
+  year: 2026
+  url: "https://github.com/C01in-0/shortest-separating-subsequences/blob/v1.0/paper.pdf"
